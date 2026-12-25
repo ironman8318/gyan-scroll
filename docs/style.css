@@ -61,6 +61,17 @@ body[data-view="welcome"] #nav { visibility: hidden; }
 .ic { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
 [data-a="save"][aria-pressed="true"] .ic { fill: currentColor; }
 
+/* video cards fill the whole card; the buttons sit over the empty strip at the bottom of every video */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.vid { position: relative; } .vid .panel.first { position: relative; padding: 0; overflow: hidden; }
+.vid video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--paper); cursor: pointer; }
+.snd { position: absolute; top: 24px; right: 12px; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 13px 0 10px; background: #17132e; color: #fff; font-weight: 700; font-size: 16px; } .snd[aria-pressed="true"] span { display: none; } .snd[aria-pressed="true"] { padding: 0 10px; }
+.play { position: absolute; inset: 0; margin: auto; width: 92px; height: 92px; background: #17132e; color: #fff; display: grid; place-items: center; } .play[hidden] { display: none; } .play .ic { width: 44px; height: 44px; fill: currentColor; }
+.vid :focus-visible { outline-offset: -5px; }
+dialog .snd { top: 58px; }
+.v { background: var(--ink); color: var(--paper); padding: 1px 7px; margin-right: 4px; }
+@media (max-width: 899px) { .vid .panels { position: absolute; inset: 0; } .vid footer { position: absolute; inset: auto 0 0; z-index: 1; } .vid .panel:not(.first) { padding-bottom: 96px; } .vid.txt footer { background: var(--paper); } }
+
 /* art */
 .art .i, .art .p { fill: none; stroke: var(--ink); stroke-width: 5; }
 .art .p { stroke: var(--pop); }
@@ -155,6 +166,7 @@ dialog .panel { padding-top: 56px; }
   .page { padding: 40px var(--pad); } .page > * { max-width: 1080px; } .tiles { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; } .tiles li, .tiles button { height: 100%; } .week, .page .seg { max-width: 560px; }
   dialog { --ch: min(760px, 92dvh); width: min(1120px, 94vw); max-width: none; height: min(760px, 92dvh); margin: auto; }
 }
+@media (min-width: 900px) { .vid .panel.first { padding: 48px 0 8px var(--pad); overflow: visible; display: block; } .vid video { width: auto; max-width: 100%; aspect-ratio: 9 / 16; margin: 0 auto; object-fit: contain; } .snd { top: 60px; right: auto; left: calc(var(--pad) + 4px); } .play { left: var(--pad); } dialog .snd { top: 60px; } }
 @media (min-width: 1280px) {
   .panels { grid-template-columns: 1.2fr 1fr .85fr; grid-template-rows: 1fr; } .panel.first { grid-row: auto; } .panel:last-child { padding-top: 64px; }
 }

@@ -30,6 +30,10 @@ Copy an entry in any `src/ideas-*.js` file and change it. The build stops if any
 - `src.book` is the book the idea comes from. Use `src.read` when the source is a paper and you are recommending a related book.
 - Diagram types are listed in `src/art.js`.
 
+## Add a video
+
+Put `src/video/en/<idea id>.mp4` (vertical, 720 x 1280) and a `.jpg` of the same name in place, then build. The card becomes a video by itself. Use `src/video/hi/` for Hinglish. Keep the bottom 12% of the picture empty, because the buttons sit there. The scripts that drew the first six are in `tools/reels/`.
+
 ## Earn from it
 
 Put your Amazon Associates India tag in `CONFIG.amazonTag` at the top of `src/app.js`. Amazon requires a visible disclosure on the site once links are paid, so add that line at the same time.
