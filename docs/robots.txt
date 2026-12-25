@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ironman8318.github.io/gyan-scroll/sitemap.xml

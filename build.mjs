@@ -1,0 +1,46 @@
+// node build.mjs [site-url]   Checks the ideas, then writes the finished site to docs/ (GitHub Pages serves that folder).
+import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import crypto from "node:crypto";
+const SITE = (process.argv[2] || process.env.SITE_URL || "").replace(/\/$/, "");
+const root = path.dirname(new URL(import.meta.url).pathname), src = p => path.join(root, "src", p), out = p => path.join(root, "docs", p);
+const read = p => fs.readFileSync(src(p), "utf8");
+const ctx = {}; vm.runInNewContext(["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas.js", "art.js"].map(read).join("\n") + "\nthis.IDEAS=IDEAS;this.ART=ART;", ctx);
+const { IDEAS, ART } = ctx;
+
+/* checks: a broken idea should fail here, not on someone's phone */
+const errs = [], ids = new Set(), topics = ["mind", "money", "work", "people", "life", "world"];
+for (const i of IDEAS) {
+  const bad = m => errs.push(`${i.id}: ${m}`);
+  if (ids.has(i.id)) bad("duplicate id"); ids.add(i.id);
+  if (!/^[a-z0-9-]+$/.test(i.id)) bad("id must be lower-case words and dashes");
+  if (!topics.includes(i.topic)) bad("unknown topic"); if (!"smch".includes(i.ev)) bad("unknown evidence level");
+  if (!i.src?.title || !i.src.author || !i.src.year || !(i.src.book || i.src.read)) bad("source is incomplete");
+  for (const l of ["en", "hi"]) { const c = i[l]; if (!c) { bad("missing " + l); continue; }
+    for (const k of ["hook", "idea", "eg", "try", "q", "why"]) if (!c[k]) bad(`${l}.${k} missing`);
+    if (c.o?.length !== 3 || !(c.a >= 0 && c.a < 3)) bad(l + " needs 3 options and an answer");
+    if (c.hook.length > 72) bad(`${l}.hook is ${c.hook.length} characters, max 72`); if (c.idea.length > 330) bad(`${l}.idea too long (${c.idea.length})`); if (c.eg.length > 330) bad(`${l}.eg too long (${c.eg.length})`); }
+  if (i.en.a !== i.hi.a) bad("answers differ between languages");
+  try { if (/undefined|NaN/.test(ART(i.art))) bad("diagram has undefined values"); } catch (e) { bad("diagram: " + e.message); }
+}
+if (errs.length) { console.error(errs.join("\n")); process.exit(1); }
+
+fs.rmSync(path.join(root, "docs"), { recursive: true, force: true }); fs.mkdirSync(out("idea"), { recursive: true });
+for (const f of fs.readdirSync(src("."))) if (f !== "sw.js") fs.copyFileSync(src(f), out(f));
+fs.writeFileSync(out(".nojekyll"), "");
+const hash = crypto.createHash("sha1").update(fs.readdirSync(src(".")).map(f => fs.readFileSync(src(f))).reduce((a, b) => Buffer.concat([a, b]))).digest("hex").slice(0, 8);
+fs.writeFileSync(out("sw.js"), read("sw.js").replace("__V__", hash));
+
+/* one real page per idea, so Google and WhatsApp previews can read them */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+for (const i of IDEAS) { const c = i.en, rel = IDEAS.filter(x => x.topic === i.topic && x.id !== i.id).slice(0, 3);
+  fs.writeFileSync(out(`idea/${i.id}.html`), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(c.hook)} | Gyan Scroll</title><meta name="description" content="${esc(c.idea.slice(0, 155))}"><meta property="og:title" content="${esc(c.hook)}"><meta property="og:description" content="${esc(c.idea.slice(0, 155))}"><meta property="og:type" content="article">${SITE ? `<link rel="canonical" href="${SITE}/idea/${i.id}.html"><meta property="og:url" content="${SITE}/idea/${i.id}.html"><meta property="og:image" content="${SITE}/icon-512.png">` : ""}<link rel="icon" href="../icon.svg"><link rel="stylesheet" href="../style.css"><style>body{display:block;overflow:auto;background:var(--paper)}main{max-width:620px;margin:0 auto;padding:28px 22px 60px}h1{font-size:clamp(40px,10vw,64px);margin:18px 0}h2{font-size:26px;margin:28px 0 8px;color:var(--pop)}a{color:var(--ink);font-weight:700}.main{display:grid;place-items:center;text-decoration:none;color:var(--paper);margin:32px 0}li{margin:8px 0}</style></head><body class="t-${i.topic}"><main class="card on" style="height:auto;display:block;overflow:visible"><a href="../">Gyan Scroll</a><h1>${esc(c.hook)}</h1>${ART(i.art)}<h2>The idea</h2><p class="lead">${esc(c.idea)}</p><h2>In real life</h2><p>${esc(c.eg)}</p><h2>Try it</h2><p>${esc(c.try)}</p><h2>From</h2><p>${esc(i.src.title)}, ${esc(i.src.author)}, ${esc(i.src.year)}</p><a class="main" href="../#/i/${i.id}">Open in Gyan Scroll</a><h2>More like this</h2><ul>${rel.map(r => `<li><a href="${r.id}.html">${esc(r.en.hook)}</a></li>`).join("")}</ul></main></body></html>`); }
+if (SITE) { fs.writeFileSync(out("sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${SITE}/</loc></url><url><loc>${SITE}/ideas.html</loc></url>${IDEAS.map(i => `<url><loc>${SITE}/idea/${i.id}.html</loc></url>`).join("")}</urlset>`); fs.writeFileSync(out("robots.txt"), `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`); }
+
+/* a plain page that links to every idea */
+const names = { mind: "Mind", money: "Money", work: "Work", people: "People", life: "Life", world: "World" };
+fs.writeFileSync(out("ideas.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>All ideas | Gyan Scroll</title><meta name="description" content="${IDEAS.length} short ideas from classic books and research, sorted by topic."><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><style>body{display:block;overflow:auto}main{max-width:1080px;margin:0 auto;padding:28px 22px 60px}h1{font-size:clamp(44px,8vw,72px);margin:18px 0}h2{font-size:32px;margin:36px 0 12px}.tiles a{display:block;height:100%;background:var(--paper);color:var(--ink);padding:15px 16px;text-decoration:none}</style></head><body><main><a class="link" href="./">Gyan Scroll</a><h1>All ${IDEAS.length} ideas</h1>${topics.map(tp => `<h2>${names[tp]}</h2><ul class="tiles">${IDEAS.filter(i => i.topic === tp).map(i => `<li><a class="t-${tp}" href="idea/${i.id}.html"><strong>${esc(i.en.hook)}</strong><span>${esc(i.src.author)}, ${esc(i.src.title)}</span></a></li>`).join("")}</ul>`).join("")}</main></body></html>`);
+
+/* optional single-file version for previews: node build.mjs <url> --single <file> */
+const s = process.argv.indexOf("--single");
+if (s > 0) { const font = fs.readFileSync(src("anek-latin.woff2")).toString("base64");
+  fs.writeFileSync(process.argv[s + 1], `<title>Gyan Scroll</title><meta name="claude:search" content="A swipeable learning feed. Read short ideas from classic books and research on coloured cards with small diagrams, answer recall questions, listen to cards read aloud, and save favourites. Works in English and Hinglish. Similar to Deepstash or a TikTok for learning."><meta name="claude:viewport-fit-sides" content="cover"><style>${read("style.css").replace('url("anek-latin.woff2")', () => `url("data:font/woff2;base64,${font}")`)}</style><main id="app"></main><nav id="nav" aria-label="Main"></nav><dialog id="sheet"></dialog><div id="toast" role="status"></div><script>window.PREVIEW=true;</script><script>${["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas.js", "art.js", "app.js"].map(read).join("\n")}</script>`); }
+console.log(`${IDEAS.length} ideas checked, site written to docs/${SITE ? " for " + SITE : " (no site URL given, so no sitemap)"}`);
