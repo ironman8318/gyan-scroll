@@ -1,4 +1,4 @@
-const V = "gyan-5a1ca293";
+const V = "gyan-7d5a0fab";
 const FILES = ["./", "index.html", "style.css", "ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas.js", "art.js", "app.js", "anek-latin.woff2", "icon.svg", "manifest.webmanifest"];
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("gyan-") && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
