@@ -1,1 +1,1 @@
-const AUDIO = {"en":{},"hi":{}};
+const AUDIO = {"en":{"forgetting-curve":[0,3.91,8.84,12.49,16.22,18.87,22.54,27.86,31.68]},"hi":{}};

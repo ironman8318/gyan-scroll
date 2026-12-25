@@ -45,7 +45,7 @@ Reading cards alone fades quickly. Recall is what helps: spacing out recall prac
 
 ## Copyright
 
-Indian courts protect the expression of an idea, not the idea itself [15]. But a book summary that stands in for the book can be treated as an abridgment, and Blinkist has said it licenses some titles [16]. Our rule: one idea at a time, our own words, our own examples, source named, no covers, no quotes, no chapter-by-chapter summaries. The first 72 ideas come mostly from old classics and published studies, with a few single ideas from modern books, retold in our own words. This is not legal advice; ask a lawyer before publishing summaries of modern books.
+Indian courts protect the expression of an idea, not the idea itself [15]. But a book summary that stands in for the book can be treated as an abridgment, and Blinkist has said it licenses some titles [16]. Our rule: one idea at a time, our own words, our own examples, source named, no covers, no quotes, no chapter-by-chapter summaries. The first 120 ideas come mostly from old classics and published studies, with a few single ideas from modern books, retold in our own words. This is not legal advice; ask a lawyer before publishing summaries of modern books.
 
 ## Money, in order
 

@@ -3,7 +3,7 @@ import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"
 const SITE = (process.argv[2] || process.env.SITE_URL || "").replace(/\/$/, "");
 const root = path.dirname(new URL(import.meta.url).pathname), src = p => path.join(root, "src", p), out = p => path.join(root, "docs", p);
 const read = p => fs.readFileSync(src(p), "utf8");
-const ctx = {}; vm.runInNewContext(["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas.js", "art.js"].map(read).join("\n") + "\nthis.IDEAS=IDEAS;this.ART=ART;", ctx);
+const ctx = {}; vm.runInNewContext(["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas-5.js", "ideas-6.js", "ideas.js", "art.js"].map(read).join("\n") + "\nthis.IDEAS=IDEAS;this.ART=ART;", ctx);
 const { IDEAS, ART } = ctx;
 
 /* checks: a broken idea should fail here, not on someone's phone */
@@ -51,5 +51,5 @@ fs.writeFileSync(out("ideas.html"), `<!doctype html><html lang="en"><head><meta 
 /* optional single-file version for previews: node build.mjs <url> --single <file> */
 const s = process.argv.indexOf("--single");
 if (s > 0) { const font = fs.readFileSync(src("anek-latin.woff2")).toString("base64");
-  fs.writeFileSync(process.argv[s + 1], `<title>Gyan Scroll</title><meta name="claude:search" content="A swipeable learning feed. Read short ideas from classic books and research on coloured cards with small diagrams, answer recall questions, listen to cards read aloud, and save favourites. Works in English and Hinglish. Similar to Deepstash or a TikTok for learning."><meta name="claude:viewport-fit-sides" content="cover"><style>${read("style.css").replace('url("anek-latin.woff2")', () => `url("data:font/woff2;base64,${font}")`)}</style><main id="app"></main><nav id="nav" aria-label="Main"></nav><dialog id="sheet"></dialog><div id="toast" role="status"></div><script>window.PREVIEW=true;const AUDIO={};</script><script>${["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas.js", "art.js", "app.js"].map(read).join("\n")}</script>`); }
+  fs.writeFileSync(process.argv[s + 1], `<title>Gyan Scroll</title><meta name="claude:search" content="A swipeable learning feed. Read short ideas from classic books and research on coloured cards with small diagrams, answer recall questions, listen to cards read aloud, and save favourites. Works in English and Hinglish. Similar to Deepstash or a TikTok for learning."><meta name="claude:viewport-fit-sides" content="cover"><style>${read("style.css").replace('url("anek-latin.woff2")', () => `url("data:font/woff2;base64,${font}")`)}</style><main id="app"></main><nav id="nav" aria-label="Main"></nav><dialog id="sheet"></dialog><div id="toast" role="status"></div><script>window.PREVIEW=true;const AUDIO={};</script><script>${["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas-5.js", "ideas-6.js", "ideas.js", "art.js", "app.js"].map(read).join("\n")}</script>`); }
 console.log(`${IDEAS.length} ideas checked, site written to docs/${SITE ? " for " + SITE : " (no site URL given, so no sitemap)"}`);
