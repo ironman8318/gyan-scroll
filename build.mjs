@@ -24,9 +24,18 @@ for (const i of IDEAS) {
 if (errs.length) { console.error(errs.join("\n")); process.exit(1); }
 
 fs.rmSync(path.join(root, "docs"), { recursive: true, force: true }); fs.mkdirSync(out("idea"), { recursive: true });
-for (const f of fs.readdirSync(src("."))) if (f !== "sw.js") fs.copyFileSync(src(f), out(f));
+for (const f of fs.readdirSync(src("."))) if (f !== "sw.js" && f !== "audio") fs.copyFileSync(src(f), out(f));
 fs.writeFileSync(out(".nojekyll"), "");
-const hash = crypto.createHash("sha1").update(fs.readdirSync(src(".")).map(f => fs.readFileSync(src(f))).reduce((a, b) => Buffer.concat([a, b]))).digest("hex").slice(0, 8);
+/* recorded voice: use a recording only while its text is unchanged */
+const spoken = new Function(read("app.js").match(/const sentences = [\s\S]*?\n  \}, \[\]\);|const sentences = [\s\S]*?, \[\]\);/)[0] + "return sentences")();
+const script = c => [c.hook, c.idea, c.eg, c.try].flatMap(x => spoken(x).map(y => y.trim()));
+const sha = s => crypto.createHash("sha1").update(s).digest("hex").slice(0, 12), AUDIO = { en: {}, hi: {} }; let stale = 0;
+if (process.argv.includes("--script")) fs.writeFileSync(process.argv[process.argv.indexOf("--script") + 1], JSON.stringify(["en", "hi"].flatMap(l => IDEAS.map(i => ({ l, id: i.id, s: script(i[l]), h: sha(script(i[l]).join("|")) })))));
+for (const l of ["en", "hi"]) for (const i of IDEAS) { const m = src(`audio/${l}/${i.id}.json`); if (!fs.existsSync(m)) continue; const j = JSON.parse(fs.readFileSync(m, "utf8"));
+  if (j.h !== sha(script(i[l]).join("|"))) { stale++; continue; } AUDIO[l][i.id] = j.t; fs.mkdirSync(out("audio/" + l), { recursive: true }); fs.copyFileSync(src(`audio/${l}/${i.id}.mp3`), out(`audio/${l}/${i.id}.mp3`)); }
+fs.writeFileSync(out("audio.js"), "const AUDIO = " + JSON.stringify(AUDIO) + ";\n");
+console.log(`voice: ${Object.keys(AUDIO.en).length} English, ${Object.keys(AUDIO.hi).length} Hinglish recordings${stale ? `, ${stale} out of date (run tools/voice.py)` : ""}`);
+const hash = crypto.createHash("sha1").update(fs.readdirSync(src(".")).filter(f => f !== "audio").map(f => fs.readFileSync(src(f))).concat(Buffer.from(JSON.stringify(AUDIO))).reduce((a, b) => Buffer.concat([a, b]))).digest("hex").slice(0, 8);
 fs.writeFileSync(out("sw.js"), read("sw.js").replace("__V__", hash));
 
 /* one real page per idea, so Google and WhatsApp previews can read them */
@@ -42,5 +51,5 @@ fs.writeFileSync(out("ideas.html"), `<!doctype html><html lang="en"><head><meta 
 /* optional single-file version for previews: node build.mjs <url> --single <file> */
 const s = process.argv.indexOf("--single");
 if (s > 0) { const font = fs.readFileSync(src("anek-latin.woff2")).toString("base64");
-  fs.writeFileSync(process.argv[s + 1], `<title>Gyan Scroll</title><meta name="claude:search" content="A swipeable learning feed. Read short ideas from classic books and research on coloured cards with small diagrams, answer recall questions, listen to cards read aloud, and save favourites. Works in English and Hinglish. Similar to Deepstash or a TikTok for learning."><meta name="claude:viewport-fit-sides" content="cover"><style>${read("style.css").replace('url("anek-latin.woff2")', () => `url("data:font/woff2;base64,${font}")`)}</style><main id="app"></main><nav id="nav" aria-label="Main"></nav><dialog id="sheet"></dialog><div id="toast" role="status"></div><script>window.PREVIEW=true;</script><script>${["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas.js", "art.js", "app.js"].map(read).join("\n")}</script>`); }
+  fs.writeFileSync(process.argv[s + 1], `<title>Gyan Scroll</title><meta name="claude:search" content="A swipeable learning feed. Read short ideas from classic books and research on coloured cards with small diagrams, answer recall questions, listen to cards read aloud, and save favourites. Works in English and Hinglish. Similar to Deepstash or a TikTok for learning."><meta name="claude:viewport-fit-sides" content="cover"><style>${read("style.css").replace('url("anek-latin.woff2")', () => `url("data:font/woff2;base64,${font}")`)}</style><main id="app"></main><nav id="nav" aria-label="Main"></nav><dialog id="sheet"></dialog><div id="toast" role="status"></div><script>window.PREVIEW=true;const AUDIO={};</script><script>${["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas.js", "art.js", "app.js"].map(read).join("\n")}</script>`); }
 console.log(`${IDEAS.length} ideas checked, site written to docs/${SITE ? " for " + SITE : " (no site URL given, so no sitemap)"}`);

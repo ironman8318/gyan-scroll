@@ -35,7 +35,7 @@ const ART = (() => {
       return svg(ls.map((l, k) => `<rect class="${k === 0 ? "P" : "I"} g" ${dly(k * .18)} x="${20 + k * w}" y="${215 - s * (k + 1)}" width="${w - 4}" height="${s * (k + 1)}"/>` + T(20 + k * w + (w - 4) / 2, 215 - s * (k + 1) - 9, l, n > 3 ? "" : "sm")).join("") + L(14, 217, 326, 217), ls.join(", then "));
     },
     grow(ls) {
-      return svg(L(24, 215, 322, 215) + ls.map((l, k) => { const h = 20 * 2 ** k, x = 34 + k * 74; return `<rect class="${k === ls.length - 1 ? "P" : "I"} g" ${dly(k * .22)} x="${x}" y="${215 - h}" width="60" height="${h}"/>` + T(x + 30, 206 - h, l, "num2"); }).join("") + T(170, 239, "one doubling at a time", "sm"), "Money doubling three times");
+      return svg(L(24, 215, 322, 215) + ls.map((l, k) => { const h = 20 * 2 ** k, x = 34 + k * 74; return `<rect class="${k === ls.length - 1 ? "P" : "I"} g" ${dly(k * .22)} x="${x}" y="${215 - h}" width="60" height="${h}"/>` + T(x + 30, 206 - h, l, "num2"); }).join("") + T(170, 239, "one doubling at a time", "sm"), "A number doubling three times");
     },
     scale(l, r) {
       return svg(`<path class="I" d="M170 70 L196 220 H144 Z"/><g class="tilt">${L(50, 70, 290, 70)}<path class="i thin" d="M50 70 L22 135 H78 Z M290 70 L262 135 H318 Z"/><rect class="P" x="14" y="135" width="72" height="44"/><rect class="I" x="262" y="135" width="56" height="30"/>${T(50, 163, l, "inv sm2")}${T(290, 156, r, "inv sm2")}</g><circle class="P" cx="170" cy="70" r="9"/>`, `${l} outweighs ${r}`);

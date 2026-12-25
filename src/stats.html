@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Totals | Gyan Scroll</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css">
+<style>body{display:block;overflow:auto}main{max-width:720px;margin:0 auto;padding:28px 22px 60px}h1{font-size:clamp(40px,8vw,60px);margin:18px 0 8px}h2{font-size:28px;margin:36px 0 12px}
+.r{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0}.r b{font-size:26px;font-weight:800;line-height:1}.r i{grid-column:1/3;height:14px;background:#e4e2ec}.r i u{display:block;height:100%;background:var(--ink);min-width:2px}.r small{grid-column:1/3;font-size:15px}
+.days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:150px;align-items:end;text-align:center;font-size:13px}.days i{display:block;background:var(--ink)}</style></head>
+<body><main><a class="link" href="./">Gyan Scroll</a><h1>Totals</h1><p id="msg" class="lead">Loading.</p><section id="out" hidden><h2>Do people come back?</h2><div id="funnel"></div><h2>Visits, last 14 days</h2><div class="days" id="days"></div><h2>What they use</h2><div id="use"></div><p class="note">Counted once per device where it says people. Browsers that ask not to be tracked are not counted, and anyone could add false counts, so read these as rough.</p></section></main>
+<script>{
+const BASE = "https://abacus.jasoncameron.dev/get/gyan-scroll-8318/", $ = s => document.querySelector(s);
+let failed = 0;
+const get = k => fetch(BASE + k, { credentials: "omit" }).then(r => r.status === 404 ? 0 : r.ok ? r.json().then(j => +j.value || 0) : Promise.reject()).catch(() => { failed++; return 0; });
+const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; }, key = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const names = ["people", "started", "people-finished", "back-next-day", "back-next-week", "sets-finished", "listeners", "shares", "started-en", "started-hi"], days = [...Array(14)].map((_, k) => day(13 - k));
+Promise.all([...names.map(get), ...days.map(d => get("visits-" + key(d)))]).then(v => {
+  if (failed > 5) { $("#msg").textContent = "The counting service is not answering. Try again in a minute."; return; }
+  const n = Object.fromEntries(names.map((k, i) => [k, v[i]])), ds = v.slice(names.length), all = n.people || 1, mx = Math.max(1, ...ds);
+  const row = (label, x, of, note) => `<div class="r"><span>${label}</span><b>${x.toLocaleString("en-IN")}</b>${of ? `<i><u style="width:${Math.min(100, x / of * 100)}%"></u></i><small>${Math.round(x / of * 100)}% ${note}</small>` : ""}</div>`;
+  $("#msg").textContent = n.people ? `${n.people.toLocaleString("en-IN")} people have opened the site.` : "No visits counted yet. Open the site once, then reload this page.";
+  $("#funnel").innerHTML = row("Tapped start", n.started, all, "of people") + row("Finished a set", n["people-finished"], all, "of people") + row("Came back the next day", n["back-next-day"], all, "of people. Aim for 20% or more") + row("Came back a week later", n["back-next-week"], all, "of people. Aim for 10% or more");
+  $("#days").innerHTML = days.map((d, k) => `<div>${ds[k] || ""}<i style="height:${ds[k] / mx * 100 + 2}px"></i>${d.getDate()}</div>`).join("");
+  $("#use").innerHTML = row("Sets finished", n["sets-finished"]) + row("Used Listen, once per person per day", n.listeners) + row("Tapped Share, once per person per day", n.shares) + row("Started in English", n["started-en"]) + row("Started in Hinglish", n["started-hi"]);
+  $("#out").hidden = false;
+}); }</script></body></html>

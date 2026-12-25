@@ -2,6 +2,8 @@ const CONFIG = {
   name: "Gyan Scroll",
   amazonTag: "",            // your Amazon Associates India tag, e.g. "gyanscroll-21". Empty = plain links.
   recallDays: [1, 3, 7, 21, 60],
+  // Anonymous totals only, e.g. "sets finished: 41". No names, ids or cookies are sent. Set to "" to switch off.
+  counter: "https://abacus.jasoncameron.dev/hit/gyan-scroll-8318/",
 };
 const TOPICS = {
   mind: { en: "Mind", hi: "Dimaag" }, money: { en: "Money", hi: "Paisa" }, work: { en: "Work", hi: "Kaam" },
@@ -14,7 +16,7 @@ const UI = {
     recall: "Do you remember?", right: "Yes.", wrong: "Not quite.", reread: "Reread the idea", next: "Next",
     doneT: "That's today's set", doneB: "You can close this now. These ideas will come back as questions, tomorrow and later, so they stay with you.", more: "Do one more set", learned: "What you covered",
     search: "Search ideas", all: "All", savedOnly: "Saved", none: "Nothing matches. Try another word or topic.", noneSaved: "Nothing saved yet. Tap Save on any idea to keep it here.",
-    met: "ideas read", hold: "ideas you can recall", due: "to review now", week: "Last 7 days", settings: "Settings", lang: "Language", size: "Ideas in a set", topics: "Topics", reset: "Delete my progress", resetQ: "Delete all progress and saved ideas on this device?", local: "Progress is stored only on this device.",
+    met: "ideas read", hold: "ideas you can recall", due: "to review now", week: "Last 7 days", settings: "Settings", lang: "Language", size: "Ideas in a set", topics: "Topics", reset: "Delete my progress", resetQ: "Delete all progress and saved ideas on this device?", local: "Progress is stored only on this device. The site counts totals, such as visits, but never who you are.",
     w1: "Scroll something worth remembering", w2: "Short ideas from classic books and real research. A set takes a few minutes, then it ends.", promise: "No sign-up, no questions, no payment.", allIdeas: "All ideas", close: "Close", copied: "Link copied", novoice: "This browser has no voice for reading aloud.", keepOne: "Keep at least one topic.", q: "Question", of: "of" },
   hi: { today: "Aaj", library: "Library", you: "Tum", listen: "Suno", stop: "Roko", save: "Save", saved: "Saved", share: "Share",
     idea: "Baat kya hai", eg: "Asli zindagi mein", try: "Karke dekho", from: "Kahan se", find: "Yeh kitaab dhoondho", findRead: "Aur padho: ", swipe: "Idea ke liye left swipe karo", swipeUp: "Agle ke liye upar swipe karo",
@@ -22,13 +24,13 @@ const UI = {
     recall: "Yaad hai?", right: "Bilkul.", wrong: "Nahi, yeh nahi.", reread: "Idea dobara padho", next: "Aage",
     doneT: "Aaj ka set poora", doneB: "Ab ise band kar sakte ho. Yeh ideas kal aur baad mein sawaal bankar lautenge, taaki yaad rahein.", more: "Ek set aur karo", learned: "Aaj kya dekha",
     search: "Ideas dhoondho", all: "Sab", savedOnly: "Saved", none: "Kuch nahi mila. Doosra shabd ya topic try karo.", noneSaved: "Abhi kuch save nahi kiya. Kisi bhi idea par Save dabao.",
-    met: "ideas padhe", hold: "ideas yaad hain", due: "abhi dohraane hain", week: "Pichhle 7 din", settings: "Settings", lang: "Bhaasha", size: "Ek set mein ideas", topics: "Topics", reset: "Meri progress delete karo", resetQ: "Is device se saari progress aur saved ideas delete karein?", local: "Progress sirf isi device par rehti hai.",
+    met: "ideas padhe", hold: "ideas yaad hain", due: "abhi dohraane hain", week: "Pichhle 7 din", settings: "Settings", lang: "Bhaasha", size: "Ek set mein ideas", topics: "Topics", reset: "Meri progress delete karo", resetQ: "Is device se saari progress aur saved ideas delete karein?", local: "Progress sirf isi device par rehti hai. Site sirf total ginti hai, jaise visits, yeh kabhi nahi ki tum kaun ho.",
     w1: "Kuch aisa scroll karo jo yaad rahe", w2: "Classic kitaabon aur asli research ke chhote ideas. Ek set kuch minute ka hai, phir khatam.", promise: "No sign-up, no questions, no payment.", allIdeas: "Saare ideas", close: "Band karo", copied: "Link copy ho gaya", novoice: "Is browser mein padhkar sunane wali awaaz nahi hai.", keepOne: "Kam se kam ek topic rakho.", q: "Sawaal", of: "/" },
 };
 
 /* ---------- state ---------- */
 const KEY = "gyan-scroll-1", DAY = 864e5;
-const fresh = () => ({ lang: "en", topics: Object.keys(TOPICS), size: 5, started: false, seen: {}, saved: [], days: {}, set: null });
+const fresh = () => ({ lang: "en", topics: Object.keys(TOPICS), size: 5, started: false, first: "", hits: {}, seen: {}, saved: [], days: {}, set: null });
 let S = fresh();
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -72,6 +74,21 @@ function grade(id, ok) {
   persist();
 }
 const canRecall = id => S.seen[id] && S.seen[id].ok > 0 && !S.seen[id].miss;
+
+/* ---------- anonymous totals ---------- */
+const counting = CONFIG.counter && !window.PREVIEW && location.protocol === "https:" && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1";
+const count = key => { if (counting) fetch(CONFIG.counter + key, { mode: "cors", credentials: "omit", referrerPolicy: "no-referrer" }).catch(() => {}); };
+function countOnce(key, every) { // every: "day" = once a day on this device, "ever" = once on this device
+  const stamp = every === "day" ? today() : "ever"; if (S.hits[key] === stamp) return; S.hits[key] = stamp; persist(); count(key);
+}
+function countVisit() {
+  const d = today(); if (S.hits.visits === d) return;
+  if (!S.first) { S.first = d; countOnce("people", "ever"); }
+  countOnce("visits", "day"); count("visits-" + d);
+  const age = Math.round((new Date(d + "T12:00") - new Date(S.first + "T12:00")) / DAY);
+  if (age === 1) countOnce("back-next-day", "ever");
+  if (age >= 7 && age <= 13) countOnce("back-next-week", "ever");
+}
 
 /* ---------- cards ---------- */
 const icon = { listen: "M4 9v6h4l5 4V5L8 9H4zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12", stop: "M6 6h12v12H6z", save: "M6 4h12v16l-6-4-6 4z", share: "M12 15V4M8 8l4-4 4 4M5 13v7h14v-7", close: "M6 6l12 12M18 6L6 18" };
@@ -139,6 +156,7 @@ function feed() {
     if (!e.isIntersecting) return;
     const n = cards.indexOf(e.target); S.set.pos = n; persist();
     const bar = $(".bar"); bar.setAttribute("aria-valuenow", n); [...bar.children].forEach((b, k) => b.classList.toggle("done", k <= n));
+    if (e.target.dataset.k === "end" && !S.set.done) { S.set.done = true; persist(); count("sets-finished"); countOnce("people-finished", "ever"); }
     const tone = e.target.dataset.k === "quiz" ? "dark" : "light"; bar.dataset.tone = tone;
     clearTimeout(dwell); if (e.target.dataset.k === "idea") dwell = setTimeout(() => { markSeen(e.target.dataset.id); }, 2500); else nav();
   }), { root: f, threshold: .6 });
@@ -176,26 +194,30 @@ function openIdea(id) {
 }
 sheet.addEventListener("close", () => { stopVoice(); sheet.innerHTML = ""; if (location.hash.startsWith("#/i/")) try { history.replaceState(null, "", "#/" + view); } catch (e) {} if (lastFocus) lastFocus.focus(); if (view === "you") render(); });
 
-/* ---------- voice: reads a card, highlights each sentence, then moves to the next card ---------- */
-const synth = window.speechSynthesis; let run = 0, speaking = null;
+/* ---------- voice: reads a card, highlights each sentence, then moves to the next card.
+   Uses the recorded file when there is one (AUDIO, made by tools/voice.py), otherwise the phone's own voice. ---------- */
+const synth = window.speechSynthesis, player = new Audio(); let run = 0, speaking = null; player.preload = "none";
 const voice = () => { const v = synth.getVoices(), f = /female|heera|veena|neerja|raveena|samantha|zira|google/i; return v.find(x => x.lang === "en-IN" && f.test(x.name)) || v.find(x => /en[-_]IN/.test(x.lang)) || v.find(x => /^en/.test(x.lang)); };
-function stopVoice() { run++; if (synth) synth.cancel(); if (speaking) { $$(".s.now", speaking).forEach(x => x.classList.remove("now")); setListen(speaking, false); speaking = null; } }
+function stopVoice() { run++; if (synth) synth.cancel(); player.onended = player.ontimeupdate = player.onerror = null; player.pause(); if (speaking) { $$(".s.now", speaking).forEach(x => x.classList.remove("now")); setListen(speaking, false); speaking = null; } }
 function setListen(card, on) { const b = $('[data-a="listen"]', card); if (b) b.innerHTML = I(on ? "stop" : "listen") + `<span>${t(on ? "stop" : "listen")}</span>`; }
 function listen(card) {
-  if (!synth) return toast(t("novoice"));
   if (speaking === card) return stopVoice();
-  stopVoice(); const me = ++run; speaking = card; setListen(card, true);
-  const spans = $$(".s", card), panels = $$(".panel", card), box = $(".panels", card); let n = 0;
-  (function step() {
-    if (me !== run) return;
-    if (n > 0) spans[n - 1].classList.remove("now");
-    if (n >= spans.length) { const nx = card.nextElementSibling; stopVoice(); if (card.closest("#feed") && nx) { nx.scrollIntoView({ behavior: "smooth" }); if (nx.dataset.k === "idea") { const w = run; setTimeout(() => { if (w === run) listen(nx); }, 900); } } return; }
-    const s = spans[n++], p = panels.indexOf(s.closest(".panel"));
-    if (Math.round(box.scrollLeft / box.clientWidth) !== p) box.scrollTo({ left: p * box.clientWidth, behavior: "smooth" });
-    s.classList.add("now"); s.scrollIntoView({ block: "nearest", inline: "nearest" });
-    const u = new SpeechSynthesisUtterance(s.textContent.replace(/₹\s?([\d,]+)/g, "$1 rupees").replace(/___/g, "blank")); const v = voice(); if (v) u.voice = v; u.lang = v ? v.lang : "en-IN"; u.rate = S.lang === "hi" ? .92 : .98;
-    u.onend = step; u.onerror = e => { if (me === run) { stopVoice(); if (!/cancel|interrupt/.test(e.error)) toast(t("novoice")); } }; synth.speak(u);
-  })();
+  stopVoice(); const me = ++run, id = card.dataset.id, spans = $$(".s", card), panels = $$(".panel", card), box = $(".panels", card);
+  speaking = card; setListen(card, true); countOnce("listeners", "day");
+  let at = -1;
+  const show = n => { if (n === at) return; if (spans[at]) spans[at].classList.remove("now"); at = n; const s = spans[n]; if (!s) return; s.classList.add("now");
+    const p = panels.indexOf(s.closest(".panel")); if (box.scrollWidth > box.clientWidth + 4) { if (Math.round(box.scrollLeft / box.clientWidth) !== p) box.scrollTo({ left: p * box.clientWidth, behavior: "smooth" }); } else s.scrollIntoView({ block: "nearest" }); };
+  const finish = () => { if (me !== run) return; const nx = card.nextElementSibling; stopVoice(); if (card.closest("#feed") && nx) { nx.scrollIntoView({ behavior: "smooth" }); if (nx.dataset.k === "idea") { const w = run; setTimeout(() => { if (w === run) listen(nx); }, 900); } } };
+  const phoneVoice = () => { if (!synth) { stopVoice(); return toast(t("novoice")); } let n = 0;
+    (function step() { if (me !== run) return; if (n >= spans.length) return finish(); show(n); const s = spans[n++];
+      const u = new SpeechSynthesisUtterance(s.textContent.replace(/₹\s?([\d,]+)/g, "$1 rupees").replace(/___/g, "blank")), v = voice(); if (v) u.voice = v; u.lang = v ? v.lang : "en-IN"; u.rate = S.lang === "hi" ? .92 : .98;
+      u.onend = step; u.onerror = x => { if (me === run) { stopVoice(); if (!/cancel|interrupt/.test(x.error)) toast(t("novoice")); } }; synth.speak(u); })(); };
+  const times = !window.PREVIEW && AUDIO[S.lang] && AUDIO[S.lang][id];
+  if (!times || times.length !== spans.length) return phoneVoice();
+  let fell = false; const fallback = () => { if (me === run && !fell) { fell = true; player.onended = player.ontimeupdate = player.onerror = null; phoneVoice(); } };
+  player.src = `audio/${S.lang}/${id}.mp3`; player.onerror = fallback; player.onended = finish;
+  player.ontimeupdate = () => { let n = 0; while (n + 1 < times.length && times[n + 1] <= player.currentTime + .05) n++; show(n); };
+  show(0); player.play().catch(x => { if (x.name !== "AbortError") fallback(); });
 }
 
 /* ---------- share: a story-size picture plus a link ---------- */
@@ -216,6 +238,7 @@ async function storyImage(id) {
   return new Promise(ok => cv.toBlob(ok, "image/png"));
 }
 async function share(id) {
+  countOnce("shares", "day");
   const text = byId[id][S.lang].hook, url = ideaUrl(id);
   try {
     const f = new File([await storyImage(id)], id + ".png", { type: "image/png" });
@@ -232,7 +255,7 @@ document.addEventListener("click", e => {
   const a = b.dataset.a, card = b.closest(".card"), id = b.dataset.id || (card && card.dataset.id);
   const next = () => { const n = card.nextElementSibling; if (n) n.scrollIntoView({ behavior: "smooth" }); };
   ({
-    start() { S.lang = b.dataset.l; S.started = true; view = "today"; buildSet(); render(); },
+    start() { S.lang = b.dataset.l; S.started = true; countOnce("started", "ever"); countOnce("started-" + S.lang, "ever"); view = "today"; buildSet(); render(); },
     lang() { S.lang = b.dataset.l; persist(); render(); },
     size() { S.size = +b.dataset.n; S.set = null; persist(); render(); },
     topic() { const k = b.dataset.t, on = S.topics.includes(k); if (on && S.topics.length === 1) return toast(t("keepOne")); S.topics = on ? S.topics.filter(x => x !== k) : [...S.topics, k]; S.set = null; persist(); b.setAttribute("aria-pressed", !on); },
@@ -243,7 +266,7 @@ document.addEventListener("click", e => {
     pick() { const it = S.set.items[[...card.parentNode.children].indexOf(card)], n = +b.dataset.n; if (it.pick != null) return; it.pick = n; const i = byId[id], ok = n === i[S.lang].a; grade(id, ok);
       $$(".opts button", card).forEach(x => { x.disabled = true; if (+x.dataset.n === i[S.lang].a) x.classList.add("good"); else if (x === b) x.classList.add("bad"); }); $(".why", card).innerHTML = why(i, n); $('[data-a="next"]', card).focus({ preventScroll: true }); },
     more() { buildSet(); render(); },
-    reset() { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t("resetQ"); } else { const l = S.lang; S = fresh(); S.lang = l; persist(); view = "today"; location.hash = "#/today"; render(); } },
+    reset() { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t("resetQ"); } else { const { lang, first, hits } = S; S = Object.assign(fresh(), { lang, first, hits }); persist(); view = "today"; location.hash = "#/today"; render(); } },
   })[a]?.();
 });
 document.addEventListener("keydown", e => {
@@ -257,5 +280,5 @@ function route() {
   if (a === "i") { if (!$("#app").children.length) render(); return openIdea(b); }
   view = ["today", "library", "you"].includes(a) ? a : "today"; if (sheet.open) sheet.close(); render();
 }
-window.addEventListener("hashchange", route); route();
+window.addEventListener("hashchange", route); route(); countVisit();
 if ("serviceWorker" in navigator && !window.PREVIEW && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
