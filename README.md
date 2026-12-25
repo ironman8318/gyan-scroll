@@ -7,7 +7,9 @@ Plain HTML, CSS and JavaScript. No server, no accounts, no tracking. Progress st
 ## Put it online
 
 1. In the repo, open Settings, then Pages.
-2. Choose "Deploy from a branch", branch `main`, folder `/docs`, and save.
+2. Set Source to "GitHub Actions".
+
+Every push to `main` then publishes the `docs/` folder, using `.github/workflows/pages.yml`.
 
 GitHub's free plan only serves Pages from a public repo. The site then lives at `https://ironman8318.github.io/gyan-scroll/`.
 
