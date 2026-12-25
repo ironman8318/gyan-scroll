@@ -93,7 +93,7 @@ function countVisit() {
 /* ---------- cards ---------- */
 const icon = { listen: "M4 9v6h4l5 4V5L8 9H4zM16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12", stop: "M6 6h12v12H6z", save: "M6 4h12v16l-6-4-6 4z", share: "M12 15V4M8 8l4-4 4 4M5 13v7h14v-7", close: "M6 6l12 12M18 6L6 18" };
 const I = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${icon[n]}"/></svg>`;
-const sentences = s => (s.match(/[^.!?]+[.!?]+["”]?\s*|[^.!?]+$/g) || [s]).reduce((a, x) => { // keep "₹4.5" and tiny fragments together
+const sentences = s => (s.match(/(?:[^.!?]|\.(?=\d))+[.!?]+["”]?\s*|[^.!?]+$/g) || [s]).reduce((a, x) => { // keep "₹4.5" and tiny fragments together
   if (a.length && a[a.length - 1].trim().length < 12) a[a.length - 1] += x; else a.push(x); return a; }, []);
 const say = s => sentences(s).map(x => `<span class="s">${esc(x)}</span>`).join("");
 const amazon = q => "https://www.amazon.in/s?k=" + encodeURIComponent(q) + (CONFIG.amazonTag ? "&tag=" + CONFIG.amazonTag : "");

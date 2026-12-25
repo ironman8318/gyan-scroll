@@ -30,7 +30,8 @@ fs.writeFileSync(out(".nojekyll"), "");
 const spoken = new Function(read("app.js").match(/const sentences = [\s\S]*?\n  \}, \[\]\);|const sentences = [\s\S]*?, \[\]\);/)[0] + "return sentences")();
 const script = c => [c.hook, c.idea, c.eg, c.try].flatMap(x => spoken(x).map(y => y.trim()));
 const sha = s => crypto.createHash("sha1").update(s).digest("hex").slice(0, 12), AUDIO = { en: {}, hi: {} }; let stale = 0;
-if (process.argv.includes("--script")) fs.writeFileSync(process.argv[process.argv.indexOf("--script") + 1], JSON.stringify(["en", "hi"].flatMap(l => IDEAS.map(i => ({ l, id: i.id, s: script(i[l]), h: sha(script(i[l]).join("|")) })))));
+const HINDI = fs.existsSync(path.join(root, "tools/hindi.json")) ? JSON.parse(fs.readFileSync(path.join(root, "tools/hindi.json"), "utf8")) : {};
+if (process.argv.includes("--script")) fs.writeFileSync(process.argv[process.argv.indexOf("--script") + 1], JSON.stringify(["en", "hi"].flatMap(l => IDEAS.map(i => ({ l, id: i.id, s: script(i[l]), h: sha(script(i[l]).join("|")), ...(l === "hi" && HINDI[i.id] ? { say: HINDI[i.id] } : {}) })))));
 for (const l of ["en", "hi"]) for (const i of IDEAS) { const m = src(`audio/${l}/${i.id}.json`); if (!fs.existsSync(m)) continue; const j = JSON.parse(fs.readFileSync(m, "utf8"));
   if (j.h !== sha(script(i[l]).join("|"))) { stale++; continue; } AUDIO[l][i.id] = j.t; fs.mkdirSync(out("audio/" + l), { recursive: true }); fs.copyFileSync(src(`audio/${l}/${i.id}.mp3`), out(`audio/${l}/${i.id}.mp3`)); }
 fs.writeFileSync(out("audio.js"), "const AUDIO = " + JSON.stringify(AUDIO) + ";\n");
