@@ -21,7 +21,7 @@ This checks every idea and rewrites `docs/`. Commit both folders. When you buy a
 
 ## Add an idea
 
-Copy an entry in `src/ideas-1.js` or `src/ideas-2.js` and change it. The build stops if anything is missing.
+Copy an entry in any `src/ideas-*.js` file and change it. The build stops if anything is missing.
 
 - Use your own words and your own example. Never copy sentences, chapter lists or covers from a book.
 - Name the source, and set `ev` honestly: `s` well supported, `m` mixed evidence, `c` classic thought, `h` historical record.
