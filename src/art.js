@@ -80,7 +80,7 @@ const ART = (() => {
       return svg(`<path class="i" d="M14 150 H326"/>` + [-3, -2, -1, 0, 1, 2, 3].map(k => L(170 + k * 48, 140, 170 + k * 48, 160) + (k ? T(170 + k * 48, 186, k < 0 ? "−" + -k : k) : "")).join("") + `<circle class="p big f" ${dly(.2)} cx="170" cy="150" r="30"/>` + T(74, 112, "debts") + T(266, 112, "fortunes") + T(170, 100, "0", "num"), "Number line with debts left of zero and fortunes right");
     },
     sun() {
-      return svg(`<circle class="I" cx="170" cy="330" r="190"/>` + [[50, 176], [110, 143], [170, 138], [230, 143], [290, 176]].map(([x, y], k) => `<path pathLength="1" class="p d thin" ${dly(k * .08)} d="M${x} 8 V${y}"/>`).join("") + `<rect class="paper" x="164" y="140" width="12" height="44"/><path class="i" d="M258 162 L281 118"/><path class="p" d="M258 162 L279 176"/>` + T(170, 206, "well", "inv") + T(297, 116, "pointer", "", "start") + T(297, 150, "7°", "", "start"), "Sun rays straight down a well and at an angle to a pointer");
+      return svg(`<circle class="I" cx="170" cy="330" r="190"/>` + [[50, 176], [110, 143], [170, 138], [230, 143], [290, 176]].map(([x, y], k) => `<path pathLength="1" class="p d thin" ${dly(k * .08)} d="M${x} 8 V${y}"/>`).join("") + `<rect class="paper" x="164" y="140" width="12" height="44"/><path class="i" d="M258 162 L281 118"/><path class="p" d="M258 162 L279 176"/>` + T(170, 206, "well", "inv") + T(338, 108, "pointer", "", "end") + T(297, 150, "7°", "", "start"), "Sun rays straight down a well and at an angle to a pointer");
     },
     regress() {
       const p = [150, 128, 158, 140, 28, 132, 150, 122, 214, 136, 146, 130];
