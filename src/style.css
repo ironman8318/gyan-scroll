@@ -18,7 +18,7 @@ h1, h2 { font-weight: 800; font-stretch: 78%; letter-spacing: -.01em; line-heigh
 h3 { font-size: 16px; font-weight: 700; font-stretch: 100%; color: var(--pop); }
 .lead { font-size: 21px; line-height: 1.38; }
 #app { height: calc(100dvh - var(--tab) - env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; position: relative; }
-#nav { height: calc(var(--tab) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; }
+#nav { height: calc(var(--tab) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); max-width: 480px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; }
 #nav a { display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--ink); text-decoration: none; font-weight: 500; }
 #nav a[aria-current] { font-weight: 800; box-shadow: inset 0 4px 0 var(--ink); }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pop); }
@@ -109,6 +109,7 @@ dialog .snd { top: 58px; }
 .row button, .main { min-height: 52px; padding: 0 24px; font-weight: 800; background: var(--paper); color: var(--ink); }
 .quiet, .row .quiet { background: none; color: inherit; text-decoration: underline; text-underline-offset: 4px; font-weight: 700; min-height: 48px; padding: 0 4px; }
 .main { background: var(--ink); color: #fff; min-height: 58px; font-size: 20px; width: 100%; flex: none; }
+a.main { display: grid; place-items: center; text-decoration: none; margin-top: 24px; }
 .end h2 { font-size: 46px; margin: 0 0 12px; } .end h3 { margin: 24px 0 8px; }
 .recap { list-style: none; padding: 0; display: grid; gap: 6px; margin-bottom: 24px; }
 .recap button { width: 100%; text-align: left; background: var(--paper); color: var(--ink); padding: 11px 14px; font-weight: 700; line-height: 1.2; min-height: 48px; }

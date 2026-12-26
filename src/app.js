@@ -10,7 +10,7 @@ const TOPICS = {
   people: { en: "People", hi: "Log" }, life: { en: "Life", hi: "Zindagi" }, world: { en: "World", hi: "Duniya" },
 };
 const UI = {
-  en: { play: "Play video", soundOn: "Sound on", soundOff: "Tap for sound", today: "Today", library: "Library", you: "You", listen: "Listen", stop: "Stop", save: "Save", saved: "Saved", share: "Share",
+  en: { play: "Play video", soundOn: "Sound on", soundOff: "Tap for sound", reels: "Reels", reelsT: "That's every reel so far", reelsB: "Today's set has more ideas to read, listen to and test yourself on.", reelsGo: "Open today's set", today: "Today", library: "Library", you: "You", listen: "Listen", stop: "Stop", save: "Save", saved: "Saved", share: "Share",
     idea: "The idea", eg: "In real life", try: "Try it", from: "From", find: "Find this book", findRead: "Read more: ", swipe: "Swipe left for the idea", swipeUp: "Swipe up for the next one",
     ev: { s: "Well supported by research", m: "Evidence is mixed", c: "Classic thought, not a tested claim", h: "Historical record" },
     recall: "Do you remember?", right: "Yes.", wrong: "Not quite.", reread: "Reread the idea", next: "Next",
@@ -18,7 +18,7 @@ const UI = {
     search: "Search ideas", all: "All", savedOnly: "Saved", videos: "Videos", none: "Nothing matches. Try another word or topic.", noneSaved: "Nothing saved yet. Tap Save on any idea to keep it here.",
     met: "ideas read", hold: "ideas you can recall", due: "to review now", week: "Last 7 days", settings: "Settings", lang: "Language", size: "Ideas in a set", topics: "Topics", reset: "Delete my progress", resetQ: "Delete all progress and saved ideas on this device?", local: "Progress is stored only on this device. The site counts totals, such as visits, but never who you are.",
     w1: "Scroll something worth remembering", w2: "Short ideas from classic books and real research. A set takes a few minutes, then it ends.", promise: "No sign-up, no questions, no payment.", allIdeas: "All ideas", close: "Close", copied: "Link copied", novoice: "This browser has no voice for reading aloud.", keepOne: "Keep at least one topic.", q: "Question", of: "of" },
-  hi: { play: "Video chalao", soundOn: "Sound on", soundOff: "Sound ke liye tap karo", today: "Aaj", library: "Library", you: "Tum", listen: "Suno", stop: "Roko", save: "Save", saved: "Saved", share: "Share",
+  hi: { play: "Video chalao", soundOn: "Sound on", soundOff: "Sound ke liye tap karo", reels: "Reels", reelsT: "Abhi itne hi reels hain", reelsB: "Aaj ke set mein padhne, sunne aur khud ko test karne ke liye aur ideas hain.", reelsGo: "Aaj ka set kholo", today: "Aaj", library: "Library", you: "Tum", listen: "Suno", stop: "Roko", save: "Save", saved: "Saved", share: "Share",
     idea: "Baat kya hai", eg: "Asli zindagi mein", try: "Karke dekho", from: "Kahan se", find: "Yeh kitaab dhoondho", findRead: "Aur padho: ", swipe: "Idea ke liye left swipe karo", swipeUp: "Agle ke liye upar swipe karo",
     ev: { s: "Research ka achha support hai", m: "Saboot mile jule hain", c: "Puraani soch, tested claim nahi", h: "Itihaas mein darj" },
     recall: "Yaad hai?", right: "Bilkul.", wrong: "Nahi, yeh nahi.", reread: "Idea dobara padho", next: "Aage",
@@ -30,7 +30,7 @@ const UI = {
 
 /* ---------- state ---------- */
 const KEY = "gyan-scroll-1", DAY = 864e5;
-const fresh = () => ({ lang: "en", topics: Object.keys(TOPICS), size: 5, sound: true, started: false, first: "", hits: {}, seen: {}, saved: [], days: {}, set: null });
+const fresh = () => ({ lang: "en", topics: Object.keys(TOPICS), size: 5, sound: true, watched: {}, started: false, first: "", hits: {}, seen: {}, saved: [], days: {}, set: null });
 let S = fresh();
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -50,7 +50,7 @@ function buildSet() {
   while (ideas.length < S.size && pools.some(p => p.length)) for (const p of pools) if (p.length && ideas.length < S.size) ideas.push(p.pop().id);
   if (ideas.length < S.size) // library finished: bring back the ones read longest ago
     ideas.push(...IDEAS.filter(i => S.topics.includes(i.topic) && !ideas.includes(i.id)).sort((a, b) => (S.seen[a.id]?.ts || 0) - (S.seen[b.id]?.ts || 0)).slice(0, S.size - ideas.length).map(i => i.id));
-  const vids = shuffle(IDEAS.filter(i => S.topics.includes(i.topic) && !S.seen[i.id] && hasVideo(i.id))).slice(0, Math.min(3, Math.ceil(S.size / 2))).map(i => i.id);
+  const vids = shuffle(IDEAS.filter(i => S.topics.includes(i.topic) && !S.watched[i.id] && hasVideo(i.id))).slice(0, Math.min(3, Math.ceil(S.size / 2))).map(i => i.id);
   if (vids.length) { const rest = ideas.filter(id => !vids.includes(id) && !hasVideo(id)); ideas.length = 0; while (ideas.length < S.size && (vids.length || rest.length)) { if (vids.length) ideas.push(vids.shift()); if (rest.length && ideas.length < S.size) ideas.push(rest.shift()); } }
   const old = dueIds().filter(id => !ideas.includes(id)).slice(0, Math.ceil(S.size / 2));
   const items = [];
@@ -60,11 +60,12 @@ function buildSet() {
     if (n >= 2 && n % 2 === 0) items.push({ k: "quiz", id: ideas[n - 2] });
   });
   old.forEach(id => items.push({ k: "quiz", id }));
-  S.set = { date: today(), items, pos: 0 };
+  S.set = { date: today(), items, pos: 0, reels: 1 };
   persist();
 }
 function markSeen(id) {
   if (!S.seen[id]) { S.seen[id] = { box: 0, due: midnight(1), ok: 0, n: 0 }; S.days[today()] = (S.days[today()] || 0) + 1; }
+  if (hasVideo(id)) S.watched[id] = 1;
   S.seen[id].ts = Date.now(); persist();
 }
 function grade(id, ok) {
@@ -100,12 +101,13 @@ const sentences = s => (s.match(/(?:[^.!?]|\.(?=\d))+[.!?]+["”]?\s*|[^.!?]+$/g
 const say = s => sentences(s).map(x => `<span class="s">${esc(x)}</span>`).join("");
 const amazon = q => "https://www.amazon.in/s?k=" + encodeURIComponent(q) + (CONFIG.amazonTag ? "&tag=" + CONFIG.amazonTag : "");
 
-const hasVideo = id => !window.PREVIEW && !!(VIDEO[S.lang] || {})[id];
+const videoLang = id => window.PREVIEW ? "" : (VIDEO[S.lang] || {})[id] ? S.lang : VIDEO.en[id] ? "en" : ""; // English until a Hinglish one exists
+const hasVideo = id => !!videoLang(id);
 function ideaCard(id) {
   const i = byId[id], c = i[S.lang], sv = S.saved.includes(id), s = i.src, v = hasVideo(id);
   return `<article class="card idea t-${i.topic}${v ? " vid" : ""}" data-k="idea" data-id="${id}">
     <div class="panels" tabindex="0" aria-label="${esc(c.hook)}">
-      ${v ? `<section class="panel first"><video playsinline loop preload="none" poster="video/${S.lang}/${id}.jpg" data-src="video/${S.lang}/${id}.mp4" aria-label="${esc(c.hook)}"></video><button class="play" data-a="vplay" aria-label="${t("play")}" hidden>${I("play")}</button><button class="snd" data-a="sound" aria-pressed="${S.sound}">${I(S.sound ? "sound" : "mute")}<span>${t(S.sound ? "soundOn" : "soundOff")}</span></button><h2 class="sr">${say(c.hook)}</h2></section>` : `<section class="panel first"><div class="fig">${ART(i.art)}</div><h2>${say(c.hook)}</h2></section>`}
+      ${v ? `<section class="panel first"><video playsinline loop preload="none" poster="video/${videoLang(id)}/${id}.jpg" data-src="video/${videoLang(id)}/${id}.mp4" aria-label="${esc(c.hook)}"></video><button class="play" data-a="vplay" aria-label="${t("play")}" hidden>${I("play")}</button><button class="snd" data-a="sound" aria-pressed="${S.sound}">${I(S.sound ? "sound" : "mute")}<span>${t(S.sound ? "soundOn" : "soundOff")}</span></button><h2 class="sr">${say(c.hook)}</h2></section>` : `<section class="panel first"><div class="fig">${ART(i.art)}</div><h2>${say(c.hook)}</h2></section>`}
       <section class="panel"><h3>${t("idea")}</h3><p class="lead">${say(c.idea)}</p><h3>${t("eg")}</h3><p>${say(c.eg)}</p></section>
       <section class="panel"><h3>${t("try")}</h3><p class="lead">${say(c.try)}</p>
         <div class="src"><h3>${t("from")}</h3><p><b>${esc(s.title)}</b><br>${esc(s.author)}, ${esc(s.year)}</p><p class="ev ev-${i.ev}">${t("ev")[i.ev]}</p>
@@ -147,7 +149,7 @@ const soundLabel = (card, yes) => { const b = $(".snd", card); if (b) { b.setAtt
 let view = "today", io, dwell;
 const app = $("#app");
 function nav() {
-  $("#nav").innerHTML = `<a class="brand" href="#/today">${CONFIG.name}</a>` + ["today", "library", "you"].map(v => `<a href="#/${v}" ${v === view ? 'aria-current="page"' : ""}>${t(v)}${v === "you" && dueIds().length ? `<b class="dot" aria-label="${dueIds().length} ${t("due")}"></b>` : ""}</a>`).join("");
+  $("#nav").innerHTML = `<a class="brand" href="#/today">${CONFIG.name}</a>` + ["today", "reels", "library", "you"].map(v => `<a href="#/${v}" ${v === view ? 'aria-current="page"' : ""}>${t(v)}${v === "you" && dueIds().length ? `<b class="dot" aria-label="${dueIds().length} ${t("due")}"></b>` : ""}</a>`).join("");
   document.documentElement.lang = S.lang === "hi" ? "hi-Latn" : "en";
 }
 function render() {
@@ -155,7 +157,7 @@ function render() {
   document.body.dataset.view = S.started ? view : "welcome";
   nav();
   if (!S.started) return welcome();
-  ({ today: feed, library, you })[view]();
+  ({ today: feed, reels, library, you })[view]();
 }
 const topicPicker = () => `<div class="chips">${Object.entries(TOPICS).map(([k, v]) => `<button class="t-${k}" data-a="topic" data-t="${k}" aria-pressed="${S.topics.includes(k)}">${v[S.lang]}</button>`).join("")}</div>`;
 const langPicker = () => `<div class="seg">${[["en", "English"], ["hi", "Hinglish"]].map(([k, v]) => `<button data-a="lang" data-l="${k}" aria-pressed="${S.lang === k}">${v}</button>`).join("")}</div>`;
@@ -163,7 +165,7 @@ function welcome() { // one tap to the first idea: language is the only choice, 
   app.innerHTML = `<div class="welcome"><div class="card on t-mind sample" aria-hidden="true">${ART(byId["forgetting-curve"].art)}</div><div class="say"><h1>${t("w1")}</h1><p class="lead">${t("w2")}</p><div class="go"><button class="main" data-a="start" data-l="en">Start in English</button><button class="main alt" data-a="start" data-l="hi">Hinglish mein shuru karo</button></div><p class="note">${t("promise")}</p></div></div>`;
 }
 function feed() {
-  if (!S.set || (S.set.date !== today())) buildSet();
+  if (!S.set || S.set.date !== today() || !S.set.reels) buildSet(); // sets made before reels existed are made again
   const it = S.set.items;
   app.innerHTML = `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${it.length}">${it.map(x => `<i class="${x.k}"></i>`).join("")}</div><div class="feed" id="feed">${it.map(x => x.k === "idea" ? ideaCard(x.id) : quizCard(x)).join("")}${endCard()}</div>`;
   const f = $("#feed"), cards = [...f.children];
@@ -178,6 +180,13 @@ function feed() {
     clearTimeout(dwell); if (e.target.dataset.k === "idea") dwell = setTimeout(() => { markSeen(e.target.dataset.id); }, 2500); else nav();
   }), { root: f, threshold: .6 });
   cards.forEach(c => { io.observe(c); wirePanels(c); });
+}
+function reels() { // every video in one feed, the ones not watched yet first
+  const ids = IDEAS.filter(i => hasVideo(i.id)).map(i => i.id).sort((a, b) => (S.watched[a] || 0) - (S.watched[b] || 0));
+  app.innerHTML = `<div class="feed" id="feed">${ids.map(ideaCard).join("")}<article class="card end" data-k="end"><div class="qbody"><h2>${t("reelsT")}</h2><p class="lead">${t("reelsB")}</p><a class="main" href="#/today">${t("reelsGo")}</a></div></article></div>`;
+  const f = $("#feed");
+  io = new IntersectionObserver(es => es.forEach(e => { const c = e.target; c.classList.toggle("on", e.isIntersecting); if (!e.isIntersecting) return stopVideo(c); playVideo(c); clearTimeout(dwell); if (c.dataset.id) dwell = setTimeout(() => markSeen(c.dataset.id), 2500); }), { root: f, threshold: .6 });
+  [...f.children].forEach(c => { io.observe(c); wirePanels(c); });
 }
 function wirePanels(card) {
   const p = $(".panels", card); if (!p) return;
@@ -290,7 +299,7 @@ document.addEventListener("click", e => {
   })[a]?.();
 });
 document.addEventListener("keydown", e => {
-  if (e.target.matches("input") || view !== "today" || sheet.open || !S.started) return; const f = $("#feed"); if (!f) return;
+  if (e.target.matches("input") || !["today", "reels"].includes(view) || sheet.open || !S.started) return; const f = $("#feed"); if (!f) return;
   const c = f.children[Math.round(f.scrollTop / f.clientHeight)], p = $(".panels", c);
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = e.key === "ArrowDown" ? c.nextElementSibling : c.previousElementSibling; if (n) n.scrollIntoView({ behavior: "smooth" }); }
   if (p && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); p.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * p.clientWidth, behavior: "smooth" }); }
@@ -298,7 +307,7 @@ document.addEventListener("keydown", e => {
 function route() {
   const [, a, b] = location.hash.split("/");
   if (a === "i") { if (!$("#app").children.length) render(); return openIdea(b); }
-  view = ["today", "library", "you"].includes(a) ? a : "today"; if (sheet.open) sheet.close(); render();
+  view = ["today", "reels", "library", "you"].includes(a) ? a : "today"; if (sheet.open) sheet.close(); render();
 }
 window.addEventListener("hashchange", route); route(); countVisit();
 if ("serviceWorker" in navigator && !window.PREVIEW && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
