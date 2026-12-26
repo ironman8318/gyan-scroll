@@ -24,7 +24,7 @@ for (const i of IDEAS) {
 if (errs.length) { console.error(errs.join("\n")); process.exit(1); }
 
 fs.rmSync(path.join(root, "docs"), { recursive: true, force: true }); fs.mkdirSync(out("idea"), { recursive: true });
-for (const f of fs.readdirSync(src("."))) if (f !== "sw.js" && f !== "audio" && f !== "video") fs.copyFileSync(src(f), out(f));
+for (const f of fs.readdirSync(src("."))) if (f !== "sw.js" && !["audio", "video", "img"].includes(f)) fs.copyFileSync(src(f), out(f));
 fs.writeFileSync(out(".nojekyll"), "");
 /* recorded voice: use a recording only while its text is unchanged */
 const spoken = new Function(read("app.js").match(/const sentences = [\s\S]*?\n  \}, \[\]\);|const sentences = [\s\S]*?, \[\]\);/)[0] + "return sentences")();
@@ -39,9 +39,13 @@ console.log(`voice: ${Object.keys(AUDIO.en).length} English, ${Object.keys(AUDIO
 /* videos: src/video/<language>/<idea id>.mp4 with a .jpg of the same name */
 const VIDEO = { en: {}, hi: {} };
 for (const l of ["en", "hi"]) for (const i of IDEAS) { const m = `video/${l}/${i.id}`; if (!fs.existsSync(src(m + ".mp4"))) continue; if (!fs.existsSync(src(m + ".jpg"))) { console.error(m + ".jpg is missing"); process.exit(1); } VIDEO[l][i.id] = 1; fs.mkdirSync(out("video/" + l), { recursive: true }); for (const x of [".mp4", ".jpg"]) fs.copyFileSync(src(m + x), out(m + x)); }
+/* stories: every picture must exist, both languages must match, lines must stay short enough to read in one look */
+{ const c = {}; vm.runInNewContext(read("stories.js") + ";this.S=STORIES", c); const bad = [];
+  for (const s of c.S) { for (const l of ["en", "hi"]) { const x = s[l]; if (!x || x.beats.length !== s.en.beats.length) bad.push(s.id + " " + l + ": beats differ"); for (const k of ["title", "sub", "point", "why", "try"]) if (!x[k]) bad.push(`${s.id} ${l}: ${k} missing`); x.beats.forEach((b, n) => { if (!fs.existsSync(src(`img/stories/${b.p}.webp`))) bad.push(`${s.id}: no picture ${b.p}`); if (b.t.length > 125) bad.push(`${s.id} ${l} ${n}: ${b.t.length} characters`); if (b.p !== s.en.beats[n].p) bad.push(`${s.id} ${l} ${n}: picture differs`); }); } if (s.video) { if (!fs.existsSync(src(`video/en/${s.id}.mp4`))) bad.push(s.id + ": video missing"); else for (const e of [".mp4", ".jpg"]) { fs.mkdirSync(out("video/en"), { recursive: true }); fs.copyFileSync(src(`video/en/${s.id}${e}`), out(`video/en/${s.id}${e}`)); } } }
+  if (bad.length) { console.error(bad.join("\n")); process.exit(1); } fs.cpSync(src("img"), out("img"), { recursive: true }); console.log(`stories: ${c.S.length}`); }
 fs.writeFileSync(out("video.js"), "const VIDEO = " + JSON.stringify(VIDEO) + ";\n");
 console.log(`video: ${Object.keys(VIDEO.en).length} English, ${Object.keys(VIDEO.hi).length} Hinglish`);
-const hash = crypto.createHash("sha1").update(fs.readdirSync(src(".")).filter(f => f !== "audio" && f !== "video").map(f => fs.readFileSync(src(f))).concat(Buffer.from(JSON.stringify([AUDIO, VIDEO]))).reduce((a, b) => Buffer.concat([a, b]))).digest("hex").slice(0, 8);
+const hash = crypto.createHash("sha1").update(fs.readdirSync(src(".")).filter(f => !["audio", "video", "img"].includes(f)).map(f => fs.readFileSync(src(f))).concat(Buffer.from(JSON.stringify([AUDIO, VIDEO]))).reduce((a, b) => Buffer.concat([a, b]))).digest("hex").slice(0, 8);
 fs.writeFileSync(out("sw.js"), read("sw.js").replace("__V__", hash));
 
 /* one real page per idea, so Google and WhatsApp previews can read them */
@@ -57,5 +61,5 @@ fs.writeFileSync(out("ideas.html"), `<!doctype html><html lang="en"><head><meta 
 /* optional single-file version for previews: node build.mjs <url> --single <file> */
 const s = process.argv.indexOf("--single");
 if (s > 0) { const font = fs.readFileSync(src("anek-latin.woff2")).toString("base64");
-  fs.writeFileSync(process.argv[s + 1], `<title>Gyan Scroll</title><meta name="claude:search" content="A swipeable learning feed. Read short ideas from classic books and research on coloured cards with small diagrams, answer recall questions, listen to cards read aloud, and save favourites. Works in English and Hinglish. Similar to Deepstash or a TikTok for learning."><meta name="claude:viewport-fit-sides" content="cover"><style>${read("style.css").replace('url("anek-latin.woff2")', () => `url("data:font/woff2;base64,${font}")`)}</style><main id="app"></main><nav id="nav" aria-label="Main"></nav><dialog id="sheet"></dialog><div id="toast" role="status"></div><script>window.PREVIEW=true;const AUDIO={},VIDEO={};</script><script>${["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas-5.js", "ideas-6.js", "ideas.js", "art.js", "app.js"].map(read).join("\n")}</script>`); }
+  fs.writeFileSync(process.argv[s + 1], `<title>Gyan Scroll</title><meta name="claude:search" content="A swipeable learning feed. Read short ideas from classic books and research on coloured cards with small diagrams, answer recall questions, listen to cards read aloud, and save favourites. Works in English and Hinglish. Similar to Deepstash or a TikTok for learning."><meta name="claude:viewport-fit-sides" content="cover"><style>${read("style.css").replace('url("anek-latin.woff2")', () => `url("data:font/woff2;base64,${font}")`)}</style><main id="app"></main><nav id="nav" aria-label="Main"></nav><dialog id="sheet"></dialog><div id="toast" role="status"></div><script>window.PREVIEW=true;const AUDIO={},VIDEO={};</script><script>${["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas-5.js", "ideas-6.js", "ideas.js", "stories.js", "art.js", "app.js"].map(read).join("\n")}</script>`); }
 console.log(`${IDEAS.length} ideas checked, site written to docs/${SITE ? " for " + SITE : " (no site URL given, so no sitemap)"}`);

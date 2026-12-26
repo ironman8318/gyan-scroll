@@ -34,6 +34,10 @@ Copy an entry in any `src/ideas-*.js` file and change it. The build stops if any
 
 Put `src/video/en/<idea id>.mp4` (vertical, 720 x 1280) and a `.jpg` of the same name in place, then build. The card becomes a video by itself. Use `src/video/hi/` for Hinglish. Keep the bottom 12% of the picture empty, because the buttons sit there. The scripts that drew the first six are in `tools/reels/`.
 
+## Add a story
+
+Stories live in `src/stories.js`: one picture and one or two short lines per tap, one question in the middle, then the point, what is behind it and something to try. Pictures go in `src/img/stories/` as `.webp`. Retell old stories in our own words and name every source. The build checks both languages and every picture.
+
 ## Earn from it
 
 Put your Amazon Associates India tag in `CONFIG.amazonTag` at the top of `src/app.js`. Amazon requires a visible disclosure on the site once links are paid, so add that line at the same time.

@@ -10,7 +10,7 @@ const TOPICS = {
   people: { en: "People", hi: "Log" }, life: { en: "Life", hi: "Zindagi" }, world: { en: "World", hi: "Duniya" },
 };
 const UI = {
-  en: { play: "Play video", soundOn: "Sound on", soundOff: "Tap for sound", reels: "Reels", reelsT: "That's every reel so far", reelsB: "Today's set has more ideas to read, listen to and test yourself on.", reelsGo: "Open today's set", today: "Today", library: "Library", you: "You", listen: "Listen", stop: "Stop", save: "Save", saved: "Saved", share: "Share",
+  en: { play: "Play video", soundOn: "Sound on", soundOff: "Tap for sound", why: "Why it works", again: "Watch again", stories: "Stories", read: "Read", watch: "Watch", tapOn: "Tap to go on", guess: "What do you think?", point: "The point", behind: "What's behind it", tonight: "Try it", srcs: "Sources", nextStory: "Next story", done: "Read", allStories: "All stories", storiesB: "Old fables, told one tap at a time, with what psychology says about them.", back: "Go back", reels: "Reels", reelsT: "That's every reel so far", reelsB: "Today's set has more ideas to read, listen to and test yourself on.", reelsGo: "Open today's set", today: "Today", library: "Library", you: "You", listen: "Listen", stop: "Stop", save: "Save", saved: "Saved", share: "Share",
     idea: "The idea", eg: "In real life", try: "Try it", from: "From", find: "Find this book", findRead: "Read more: ", swipe: "Swipe left for the idea", swipeUp: "Swipe up for the next one",
     ev: { s: "Well supported by research", m: "Evidence is mixed", c: "Classic thought, not a tested claim", h: "Historical record" },
     recall: "Do you remember?", right: "Yes.", wrong: "Not quite.", reread: "Reread the idea", next: "Next",
@@ -18,7 +18,7 @@ const UI = {
     search: "Search ideas", all: "All", savedOnly: "Saved", videos: "Videos", none: "Nothing matches. Try another word or topic.", noneSaved: "Nothing saved yet. Tap Save on any idea to keep it here.",
     met: "ideas read", hold: "ideas you can recall", due: "to review now", week: "Last 7 days", settings: "Settings", lang: "Language", size: "Ideas in a set", topics: "Topics", reset: "Delete my progress", resetQ: "Delete all progress and saved ideas on this device?", local: "Progress is stored only on this device. The site counts totals, such as visits, but never who you are.",
     w1: "Scroll something worth remembering", w2: "Short ideas from classic books and real research. A set takes a few minutes, then it ends.", promise: "No sign-up, no questions, no payment.", allIdeas: "All ideas", close: "Close", copied: "Link copied", novoice: "This browser has no voice for reading aloud.", keepOne: "Keep at least one topic.", q: "Question", of: "of" },
-  hi: { play: "Video chalao", soundOn: "Sound on", soundOff: "Sound ke liye tap karo", reels: "Reels", reelsT: "Abhi itne hi reels hain", reelsB: "Aaj ke set mein padhne, sunne aur khud ko test karne ke liye aur ideas hain.", reelsGo: "Aaj ka set kholo", today: "Aaj", library: "Library", you: "Tum", listen: "Suno", stop: "Roko", save: "Save", saved: "Saved", share: "Share",
+  hi: { play: "Video chalao", soundOn: "Sound on", soundOff: "Sound ke liye tap karo", why: "Kyun kaam karta hai", again: "Phir se dekho", stories: "Kahani", read: "Padho", watch: "Dekho", tapOn: "Aage ke liye tap karo", guess: "Tumhe kya lagta hai?", point: "Matlab kya hai", behind: "Iske peeche kya hai", tonight: "Karke dekho", srcs: "Kahan se", nextStory: "Agli kahani", done: "Padh li", allStories: "Saari kahaniyan", storiesB: "Purani kahaniyan, ek ek tap mein, aur psychology unke baare mein kya kehti hai.", back: "Peeche", reels: "Reels", reelsT: "Abhi itne hi reels hain", reelsB: "Aaj ke set mein padhne, sunne aur khud ko test karne ke liye aur ideas hain.", reelsGo: "Aaj ka set kholo", today: "Aaj", library: "Library", you: "Tum", listen: "Suno", stop: "Roko", save: "Save", saved: "Saved", share: "Share",
     idea: "Baat kya hai", eg: "Asli zindagi mein", try: "Karke dekho", from: "Kahan se", find: "Yeh kitaab dhoondho", findRead: "Aur padho: ", swipe: "Idea ke liye left swipe karo", swipeUp: "Agle ke liye upar swipe karo",
     ev: { s: "Research ka achha support hai", m: "Saboot mile jule hain", c: "Puraani soch, tested claim nahi", h: "Itihaas mein darj" },
     recall: "Yaad hai?", right: "Bilkul.", wrong: "Nahi, yeh nahi.", reread: "Idea dobara padho", next: "Aage",
@@ -30,7 +30,7 @@ const UI = {
 
 /* ---------- state ---------- */
 const KEY = "gyan-scroll-1", DAY = 864e5;
-const fresh = () => ({ lang: "en", topics: Object.keys(TOPICS), size: 5, sound: true, watched: {}, started: false, first: "", hits: {}, seen: {}, saved: [], days: {}, set: null });
+const fresh = () => ({ lang: "en", topics: Object.keys(TOPICS), size: 5, sound: true, watched: {}, read: {}, started: false, first: "", hits: {}, seen: {}, saved: [], days: {}, set: null });
 let S = fresh();
 try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
@@ -107,7 +107,7 @@ function ideaCard(id) {
   const i = byId[id], c = i[S.lang], sv = S.saved.includes(id), s = i.src, v = hasVideo(id);
   return `<article class="card idea t-${i.topic}${v ? " vid" : ""}" data-k="idea" data-id="${id}">
     <div class="panels" tabindex="0" aria-label="${esc(c.hook)}">
-      ${v ? `<section class="panel first"><video playsinline loop preload="none" poster="video/${videoLang(id)}/${id}.jpg" data-src="video/${videoLang(id)}/${id}.mp4" aria-label="${esc(c.hook)}"></video><button class="play" data-a="vplay" aria-label="${t("play")}" hidden>${I("play")}</button><button class="snd" data-a="sound" aria-pressed="${S.sound}">${I(S.sound ? "sound" : "mute")}<span>${t(S.sound ? "soundOn" : "soundOff")}</span></button><h2 class="sr">${say(c.hook)}</h2></section>` : `<section class="panel first"><div class="fig">${ART(i.art)}</div><h2>${say(c.hook)}</h2></section>`}
+      ${v ? `<section class="panel first"><video playsinline preload="none" poster="video/${videoLang(id)}/${id}.jpg" data-src="video/${videoLang(id)}/${id}.mp4" aria-label="${esc(c.hook)}"></video><button class="play" data-a="vplay" aria-label="${t("play")}" hidden>${I("play")}</button><button class="snd" data-a="sound" aria-pressed="${S.sound}">${I(S.sound ? "sound" : "mute")}<span>${t(S.sound ? "soundOn" : "soundOff")}</span></button><h2 class="sr">${say(c.hook)}</h2><div class="fin" hidden><h2>${esc(c.hook)}</h2><h3>${t("why")}</h3><p>${esc(c.why)}</p><h3>${t("try")}</h3><p class="lead">${esc(c.try)}</p><div class="row"><button data-a="next">${t("next")}</button><button class="quiet" data-a="again">${t("again")}</button></div></div></section>` : `<section class="panel first"><div class="fig">${ART(i.art)}</div><h2>${say(c.hook)}</h2></section>`}
       <section class="panel"><h3>${t("idea")}</h3><p class="lead">${say(c.idea)}</p><h3>${t("eg")}</h3><p>${say(c.eg)}</p></section>
       <section class="panel"><h3>${t("try")}</h3><p class="lead">${say(c.try)}</p>
         <div class="src"><h3>${t("from")}</h3><p><b>${esc(s.title)}</b><br>${esc(s.author)}, ${esc(s.year)}</p><p class="ev ev-${i.ev}">${t("ev")[i.ev]}</p>
@@ -134,14 +134,16 @@ function endCard() {
 /* ---------- video cards: play when on screen, with sound if the browser allows it ---------- */
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 function playVideo(card, asked) {
-  const v = $("video", card); if (!v) return; if (!v.dataset.ready) { v.dataset.ready = 1; if (!v.src) v.src = v.dataset.src; v.addEventListener("error", () => showPlay(card, true)); v.addEventListener("timeupdate", () => { if (v.duration && v.currentTime > v.duration * .8 && !v.dataset.done) { v.dataset.done = 1; countOnce("video-finished", "day"); } }); }
+  const v = $("video", card); if (!v) return; if (!v.dataset.ready) { v.dataset.ready = 1; if (!v.src) v.src = v.dataset.src; v.addEventListener("error", () => showPlay(card, true)); v.addEventListener("timeupdate", () => { if (v.duration && v.currentTime > v.duration * .8 && !v.dataset.done) { v.dataset.done = 1; countOnce("video-finished", "day"); } }); v.addEventListener("ended", () => setTimeout(() => { if (v.ended) showFin(card, true); }, 900)); }
+  if ($(".fin", card) && !$(".fin", card).hidden) { if (!asked) return; showFin(card, false); v.currentTime = 0; }
   if (calm.matches && !asked) return showPlay(card, true);
   v.muted = !S.sound; showPlay(card, false); countOnce("video-watchers", "day");
   const p = v.play(); if (p) p.catch(e => { if (e.name === "AbortError") return; if (!v.muted) { v.muted = true; soundLabel(card, false); v.play().catch(() => showPlay(card, true)); } else showPlay(card, true); });
   soundLabel(card, !v.muted);
   const n = card.nextElementSibling && $("video", card.nextElementSibling); if (n && !n.src) { n.preload = "auto"; n.src = n.dataset.src; n.dataset.warm = 1; }
 }
-function stopVideo(card, keep) { const v = $("video", card); if (!v) return; v.pause(); if (!keep && v.readyState) v.currentTime = 0; if (keep) showPlay(card, true); }
+function stopVideo(card, keep) { const v = $("video", card); if (!v) return; const fin = $(".fin", card), over = fin && !fin.hidden; v.pause(); if (!keep) { if (v.readyState) v.currentTime = 0; showFin(card, false); } else if (!over) showPlay(card, true); }
+const showFin = (card, yes) => { const f = $(".fin", card); if (!f) return; f.hidden = !yes; const s = $(".snd", card); if (s) s.hidden = yes; if (yes) showPlay(card, false); };
 const showPlay = (card, yes) => { const b = $(".play", card); if (b) b.hidden = !yes; };
 const soundLabel = (card, yes) => { const b = $(".snd", card); if (b) { b.setAttribute("aria-pressed", yes); b.innerHTML = I(yes ? "sound" : "mute") + `<span>${t(yes ? "soundOn" : "soundOff")}</span>`; } };
 
@@ -149,15 +151,15 @@ const soundLabel = (card, yes) => { const b = $(".snd", card); if (b) { b.setAtt
 let view = "today", io, dwell;
 const app = $("#app");
 function nav() {
-  $("#nav").innerHTML = `<a class="brand" href="#/today">${CONFIG.name}</a>` + ["today", "reels", "library", "you"].map(v => `<a href="#/${v}" ${v === view ? 'aria-current="page"' : ""}>${t(v)}${v === "you" && dueIds().length ? `<b class="dot" aria-label="${dueIds().length} ${t("due")}"></b>` : ""}</a>`).join("");
+  $("#nav").innerHTML = `<a class="brand" href="#/today">${CONFIG.name}</a>` + ["today", "reels", "stories", "library", "you"].map(v => `<a href="#/${v}" ${v === view ? 'aria-current="page"' : ""}>${t(v)}${v === "you" && dueIds().length ? `<b class="dot" aria-label="${dueIds().length} ${t("due")}"></b>` : ""}</a>`).join("");
   document.documentElement.lang = S.lang === "hi" ? "hi-Latn" : "en";
 }
 function render() {
-  stopVoice(); $$("video").forEach(v => v.pause()); if (io) io.disconnect(); clearTimeout(dwell);
+  stopVoice(); $$("video").forEach(v => v.pause()); if (io) io.disconnect(); clearTimeout(dwell); ST = null;
   document.body.dataset.view = S.started ? view : "welcome";
   nav();
   if (!S.started) return welcome();
-  ({ today: feed, reels, library, you })[view]();
+  ({ today: feed, reels, stories, library, you })[view]();
 }
 const topicPicker = () => `<div class="chips">${Object.entries(TOPICS).map(([k, v]) => `<button class="t-${k}" data-a="topic" data-t="${k}" aria-pressed="${S.topics.includes(k)}">${v[S.lang]}</button>`).join("")}</div>`;
 const langPicker = () => `<div class="seg">${[["en", "English"], ["hi", "Hinglish"]].map(([k, v]) => `<button data-a="lang" data-l="${k}" aria-pressed="${S.lang === k}">${v}</button>`).join("")}</div>`;
@@ -187,6 +189,28 @@ function reels() { // every video in one feed, the ones not watched yet first
   const f = $("#feed");
   io = new IntersectionObserver(es => es.forEach(e => { const c = e.target; c.classList.toggle("on", e.isIntersecting); if (!e.isIntersecting) return stopVideo(c); playVideo(c); clearTimeout(dwell); if (c.dataset.id) dwell = setTimeout(() => markSeen(c.dataset.id), 2500); }), { root: f, threshold: .6 });
   [...f.children].forEach(c => { io.observe(c); wirePanels(c); });
+}
+/* ---------- stories: one line per tap ---------- */
+const storyPic = p => (window.PREVIEW && window.PICS ? PICS[p] : `img/stories/${p}.webp`);
+const storyVideo = s => s.video && !window.PREVIEW;
+function stories() {
+  app.innerHTML = `<div class="page"><h1 class="ttl">${t("stories")}</h1><p class="lead">${t("storiesB")}</p><ul class="covers">${STORIES.map(s => { const c = s[S.lang]; return `<li class="p-${s.pal}"><a class="cv" href="#/s/${s.id}"><img src="${storyPic(s.cover)}" alt="" width="756" height="784"><strong>${esc(c.title)}</strong><span>${esc(c.sub)}</span></a><div class="row"><a class="go1" href="#/s/${s.id}">${S.read[s.id] ? t("done") + " ✓" : t("read")}</a>${storyVideo(s) ? `<a class="go1 alt" href="#/w/${s.id}">${t("watch")}</a>` : ""}</div></li>`; }).join("")}</ul></div>`;
+}
+let ST = null; // the open story: { s, n, picked }
+function openStory(id) { const s = STORIES.find(x => x.id === id); ST = { s, n: 0 }; countOnce("story-readers", "day"); s[S.lang].beats.forEach(b => { const i = new Image(); i.src = storyPic(b.p); }); drawStory(); }
+function drawStory() {
+  const { s, n } = ST, c = s[S.lang], end = n >= c.beats.length, b = c.beats[n], pal = (b && b.pal) || (end ? c.beats[n - 1].pal : 0) || s.pal, ix = STORIES.indexOf(s), nx = STORIES[(ix + 1) % STORIES.length];
+  const top = `<div class="sbar">${[...c.beats, 0].map((_, k) => `<i class="${k <= n ? "done" : ""}"></i>`).join("")}</div><a class="x" href="#/stories" aria-label="${t("close")}">${I("close")}</a>`;
+  if (end) { S.read[s.id] = 1; persist(); countOnce("story-finished", "day"); }
+  app.innerHTML = end ? `<article class="story p-${pal} fin2">${top}<div class="sbody"><h3>${t("point")}</h3><h2>${esc(c.point)}</h2><h3>${t("behind")}</h3><p>${esc(c.why)}</p><h3>${t("tonight")}</h3><p class="lead">${esc(c.try)}</p><div class="row"><a class="go1" href="#/s/${nx.id}">${t("nextStory")}</a>${storyVideo(s) ? `<a class="go1 alt" href="#/w/${s.id}">${t("watch")}</a>` : ""}<button class="go1 alt" data-a="sshare" data-id="${s.id}">${t("share")}</button></div><h3>${t("srcs")}</h3><p class="fine">${esc(s.src)}</p></div></article>`
+    : `<article class="story p-${pal}" data-tap>${top}<div class="spic"><img src="${storyPic(b.p)}" alt=""></div><div class="stext" aria-live="polite"><p>${(n ? "" : "") + b.t.split(" ").map((w, k) => `<span style="--k:${k}">${esc(w)}</span>`).join(" ")}</p>${b.ask ? `<div class="sask">${b.ask.map((o, k) => `<button data-a="guess" data-n="${k}">${esc(o)}</button>`).join("")}</div>` : `<p class="stap">${n === 0 ? t("tapOn") : ""}</p>`}</div>${n ? `<button class="sback" data-a="sprev" aria-label="${t("back")}"></button>` : ""}<button class="sfwd" data-a="snext" aria-label="${t("next")}" ${b.ask ? "hidden" : ""}></button></article>`;
+  const f = $(".sfwd"); if (f && !f.hidden) f.focus({ preventScroll: true });
+}
+function stepStory(d) { if (!ST) return; const m = ST.s[S.lang].beats.length; ST.n = Math.max(0, Math.min(m, ST.n + d)); drawStory(); }
+function watchStory(id) {
+  const s = STORIES.find(x => x.id === id), c = s[S.lang];
+  app.innerHTML = `<article class="story watch p-${s.pal} card vid" data-id="${id}"><video playsinline preload="auto" poster="video/en/${id}.jpg" data-src="video/en/${id}.mp4" aria-label="${esc(c.title)}"></video><button class="play" data-a="vplay" aria-label="${t("play")}" hidden>${I("play")}</button><button class="snd" data-a="sound" aria-pressed="${S.sound}">${I("sound")}<span></span></button><a class="x" href="#/stories" aria-label="${t("close")}">${I("close")}</a><div class="fin" hidden><h3>${t("point")}</h3><h2>${esc(c.point)}</h2><h3>${t("tonight")}</h3><p class="lead">${esc(c.try)}</p><div class="row"><a class="go1" href="#/s/${id}">${t("read")}</a><button class="go1 alt" data-a="again">${t("again")}</button></div></div></article>`;
+  const card = $(".watch"); $("video", card).addEventListener("ended", () => { S.read[id] = 1; persist(); }); playVideo(card);
 }
 function wirePanels(card) {
   const p = $(".panels", card); if (!p) return;
@@ -288,9 +312,12 @@ document.addEventListener("click", e => {
     topic() { const k = b.dataset.t, on = S.topics.includes(k); if (on && S.topics.length === 1) return toast(t("keepOne")); S.topics = on ? S.topics.filter(x => x !== k) : [...S.topics, k]; S.set = null; persist(); b.setAttribute("aria-pressed", !on); },
     f() { filter.t = b.dataset.t; $$('[data-a="f"]').forEach(x => x.setAttribute("aria-pressed", x === b)); list(); },
     open() { openIdea(id); }, reread() { openIdea(id); }, close() { sheet.close(); }, next,
-    vplay() { stopVoice(); playVideo(card, true); },
+    vplay() { stopVoice(); playVideo(card, true); }, again() { playVideo(card, true); },
     sound() { const v = $("video", card); v.muted = !v.muted; S.sound = !v.muted; persist(); soundLabel(card, S.sound); if (v.paused) playVideo(card, true); },
     listen() { listen(card); }, share() { share(id); },
+    snext() { stepStory(1); }, sprev() { stepStory(-1); },
+    guess() { const bt = ST.s[S.lang].beats[ST.n], k = +b.dataset.n; $$(".sask button").forEach((x, j) => { x.disabled = true; x.classList.toggle("yes", j === bt.right); x.classList.toggle("mine", j === k); }); $(".sask").insertAdjacentHTML("afterend", `<p class="sreply" role="status">${esc(bt.r[k])}</p>`); const f = $(".sfwd"); f.hidden = false; f.focus({ preventScroll: true }); },
+    async sshare() { const s = STORIES.find(x => x.id === id), text = s[S.lang].title + ". " + s[S.lang].point, url = location.href.split("#")[0] + "#/s/" + id; countOnce("shares", "day"); try { if (navigator.share) await navigator.share({ title: CONFIG.name, text, url }); else { await navigator.clipboard.writeText(text + " " + url); toast(t("copied")); } } catch (e) {} },
     save() { const on = S.saved.includes(id); S.saved = on ? S.saved.filter(x => x !== id) : [...S.saved, id]; persist(); $$(`.card[data-id="${id}"] [data-a="save"]`).forEach(x => { x.setAttribute("aria-pressed", !on); $("span", x).textContent = on ? t("save") : t("saved"); }); if (view === "library") list(); },
     pick() { const it = S.set.items[[...card.parentNode.children].indexOf(card)], n = +b.dataset.n; if (it.pick != null) return; it.pick = n; const i = byId[id], ok = n === i[S.lang].a; grade(id, ok);
       $$(".opts button", card).forEach(x => { x.disabled = true; if (+x.dataset.n === i[S.lang].a) x.classList.add("good"); else if (x === b) x.classList.add("bad"); }); $(".why", card).innerHTML = why(i, n); $('[data-a="next"]', card).focus({ preventScroll: true }); },
@@ -299,6 +326,7 @@ document.addEventListener("click", e => {
   })[a]?.();
 });
 document.addEventListener("keydown", e => {
+  if (view === "stories" && $(".story[data-tap]")) { if (e.key === "ArrowRight" && !$(".sfwd").hidden) { e.preventDefault(); return stepStory(1); } if (e.key === "ArrowLeft") { e.preventDefault(); return stepStory(-1); } }
   if (e.target.matches("input") || !["today", "reels"].includes(view) || sheet.open || !S.started) return; const f = $("#feed"); if (!f) return;
   const c = f.children[Math.round(f.scrollTop / f.clientHeight)], p = $(".panels", c);
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = e.key === "ArrowDown" ? c.nextElementSibling : c.previousElementSibling; if (n) n.scrollIntoView({ behavior: "smooth" }); }
@@ -307,7 +335,9 @@ document.addEventListener("keydown", e => {
 function route() {
   const [, a, b] = location.hash.split("/");
   if (a === "i") { if (!$("#app").children.length) render(); return openIdea(b); }
-  view = ["today", "reels", "library", "you"].includes(a) ? a : "today"; if (sheet.open) sheet.close(); render();
+  if (a === "s" && STORIES.some(x => x.id === b)) { view = "stories"; if (sheet.open) sheet.close(); render(); return openStory(b); }
+  if (a === "w" && STORIES.some(x => x.id === b && x.video)) { view = "stories"; if (sheet.open) sheet.close(); render(); return watchStory(b); }
+  view = ["today", "reels", "stories", "library", "you"].includes(a) ? a : "today"; if (sheet.open) sheet.close(); render();
 }
 window.addEventListener("hashchange", route); route(); countVisit();
 if ("serviceWorker" in navigator && !window.PREVIEW && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});

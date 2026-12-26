@@ -1,5 +1,5 @@
 const V = "gyan-__V__";
-const FILES = ["./", "index.html", "style.css", "ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas-5.js", "ideas-6.js", "ideas.js", "audio.js", "video.js", "art.js", "app.js", "anek-latin.woff2", "icon.svg", "manifest.webmanifest"];
+const FILES = ["./", "index.html", "style.css", "ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas-5.js", "ideas-6.js", "ideas.js", "audio.js", "video.js", "stories.js", "art.js", "app.js", "anek-latin.woff2", "icon.svg", "manifest.webmanifest"];
 // Fresh first, saved copy only when offline or very slow. Updates reload open pages once, so nobody is stuck on an old version.
 self.addEventListener("install", e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil((async () => {
