@@ -1,0 +1,68 @@
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(fonts/dm-sans-latin-400-normal.woff2)}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(fonts/dm-sans-latin-500-normal.woff2)}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(fonts/dm-sans-latin-700-normal.woff2)}
+@font-face{font-family:"Source Serif 4";font-weight:600;font-display:swap;src:url(fonts/source-serif-4-latin-600-normal.woff2)}
+/* the rupee sign lives in the second file of each font */
+@font-face{font-family:"DM Sans";font-weight:400;font-display:swap;src:url(fonts/dm-sans-latin-ext-400-normal.woff2);unicode-range:U+0100-02BA,U+20A0-20C0}
+@font-face{font-family:"DM Sans";font-weight:500;font-display:swap;src:url(fonts/dm-sans-latin-ext-500-normal.woff2);unicode-range:U+0100-02BA,U+20A0-20C0}
+@font-face{font-family:"DM Sans";font-weight:700;font-display:swap;src:url(fonts/dm-sans-latin-ext-700-normal.woff2);unicode-range:U+0100-02BA,U+20A0-20C0}
+@font-face{font-family:"Source Serif 4";font-weight:600;font-display:swap;src:url(fonts/source-serif-4-latin-ext-600-normal.woff2);unicode-range:U+0100-02BA,U+20A0-20C0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0b0d0c;color:#fff;font:400 16px/1.35 "DM Sans",system-ui,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+#app{position:relative;height:100vh;height:100dvh;width:100%;max-width:max(430px,calc(100vh * .56));max-width:max(430px,calc(100dvh * .56));margin:0 auto;overflow:hidden}
+#feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;outline:none}
+#feed::-webkit-scrollbar{display:none}
+.reel{position:relative;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#101312}
+.push{position:absolute;inset:0;transform:scale(1.012);transform-origin:60% 45%;animation:push 16s ease-in-out infinite alternate}
+.stage{position:absolute;left:0;top:0;width:780px;height:1688px;transform-origin:0 0}
+.reel:not(.on) *{animation-play-state:paused!important}
+.shade{position:absolute;left:0;right:0;bottom:0;height:51%;background:linear-gradient(rgba(6,8,8,0),rgba(6,8,8,.62) 52%,rgba(6,8,8,.88));pointer-events:none}
+.tap{position:absolute;inset:0;width:100%;height:100%}
+.bars{position:absolute;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:5px;pointer-events:none}
+.bars i{flex:1;height:3px;background:rgba(255,255,255,.35);overflow:hidden}.bars i::after{content:"";display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:0 0}.bars .done::after{transform:none}
+.top{position:absolute;left:20px;right:12px;top:calc(18px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;font-weight:500;font-size:15px;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.top button{pointer-events:auto;min-height:44px;padding:0 8px;font-weight:700;text-shadow:inherit}
+.cap{position:absolute;left:20px;right:86px;bottom:calc(68px + env(safe-area-inset-bottom,0px));pointer-events:none}
+.cap h2{margin:0;font:600 clamp(27px,8.4vw,35px)/1.14 "Source Serif 4",Georgia,serif;letter-spacing:-.012em;text-wrap:balance}
+.cap h2.in{animation:in .35s ease-out}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;min-height:48px;margin-top:8px;font-size:15px;color:#e4e0d8}
+.row button{pointer-events:auto;min-height:48px;font-weight:700;color:#fff}
+.row .rm{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.row .up{min-height:44px;padding:0 18px 0 14px;background:#fff;color:#1b1d1f;border-radius:999px;font-size:16px;display:flex;align-items:center;gap:8px}
+.up svg{width:18px;height:18px;animation:nudge 1.4s ease-in-out infinite alternate}
+.rail{position:absolute;right:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));display:grid;gap:6px}
+.rail button{width:64px;min-height:60px;display:grid;justify-items:center;align-content:center;gap:3px;font-weight:500;font-size:13px;text-shadow:0 1px 6px rgba(0,0,0,.45)}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rail svg{width:30px;height:30px}.rail [aria-pressed=true] .fill{fill:currentColor}
+.hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(68px + env(safe-area-inset-top,0px));min-height:44px;padding:0 18px;background:rgba(12,14,14,.72);border-radius:999px;font-weight:700;white-space:nowrap}
+#nav{position:absolute;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:15px}
+#nav a{display:grid;place-items:center;text-decoration:none;color:#cfcbc3}#nav a[aria-current]{font-weight:700;color:#fff}
+.end{display:grid;align-content:center;gap:14px;padding:0 26px 60px}
+.end h2{margin:0;font:600 clamp(32px,9.6vw,42px)/1.08 "Source Serif 4",Georgia,serif}.end p{margin:0;font-size:18px;line-height:1.45;color:#dcd8d0}
+.big{display:grid;place-items:center;min-height:54px;padding:0 20px;background:#fff;color:#1b1d1f;font-weight:700;font-size:17px;border-radius:8px;text-decoration:none}.big.alt{background:none;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}
+dialog{margin:auto auto 0;width:100%;max-width:min(520px,100vw);max-height:84vh;max-height:84dvh;padding:0;border:0;border-radius:18px 18px 0 0;background:#f7f5ef;color:#2b2824;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.55)}dialog:focus{outline:none}dialog :focus-visible{outline-color:#2b2824;outline-offset:2px}
+.sheet{padding:22px 24px calc(28px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 44px 6px 0;font:600 28px/1.16 "Source Serif 4",Georgia,serif;letter-spacing:-.012em}.sheet h3{margin:20px 0 4px;font-size:16px;font-weight:700}.sheet p{margin:0;font-size:18px;line-height:1.5}.sheet .ev,.sheet .from{font-size:16px;color:#5a544b}.sheet a{font-weight:700}
+.x{position:absolute;right:10px;top:12px;width:48px;height:48px;display:grid;place-items:center}.x svg{width:24px;height:24px}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);padding:12px 18px;background:#fff;color:#1b1d1f;border-radius:8px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none}#toast.show{opacity:1}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes push{from{transform:scale(1.012)}to{transform:scale(1.07)}}
+@keyframes rain{from{transform:translateY(0)}to{transform:translateY(800px)}}
+@keyframes nudge{from{transform:translateY(2px)}to{transform:translateY(-3px)}}
+@keyframes leap{0%,22%,48%,74%,100%{transform:none}35%,61%{transform:translateY(-92px) rotate(-3deg)}}
+@keyframes sway{from{transform:skewX(-.7deg)}to{transform:skewX(.8deg)}}
+@keyframes sway2{from{transform:translateY(-2px)}to{transform:translateY(3px)}}
+@keyframes swing{from{transform:rotate(-1.6deg)}to{transform:rotate(1.8deg)}}
+@keyframes mist{from{transform:translateX(-90px)}to{transform:translateX(110px)}}
+@keyframes tail{from{transform:rotate(-1.5deg)}to{transform:rotate(4deg)}}
+@keyframes breathe{from{transform:none}to{transform:scale(1.005,1.01)}}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
+@keyframes idle{from{transform:scale(1.03) translateX(-6px)}to{transform:scale(1.03) translateX(6px)}}
+@keyframes brake{0%,100%{opacity:1}50%{opacity:.88}}
+@keyframes lid{0%,94.5%,100%{opacity:0}96%,98%{opacity:1}}
+@media (max-height:640px){.cap h2{font-size:26px}.rail{gap:0}.rail button{min-height:54px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

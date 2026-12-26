@@ -24,7 +24,7 @@ for (const i of IDEAS) {
 if (errs.length) { console.error(errs.join("\n")); process.exit(1); }
 
 fs.rmSync(path.join(root, "docs"), { recursive: true, force: true }); fs.mkdirSync(out("idea"), { recursive: true });
-for (const f of fs.readdirSync(src("."))) if (f !== "sw.js" && !["audio", "video", "img"].includes(f)) fs.copyFileSync(src(f), out(f));
+for (const f of fs.readdirSync(src("."))) if (f !== "sw.js" && !["audio", "video", "img", "reels"].includes(f)) fs.copyFileSync(src(f), out(f));
 fs.writeFileSync(out(".nojekyll"), "");
 /* recorded voice: use a recording only while its text is unchanged */
 const spoken = new Function(read("app.js").match(/const sentences = [\s\S]*?\n  \}, \[\]\);|const sentences = [\s\S]*?, \[\]\);/)[0] + "return sentences")();
@@ -46,7 +46,17 @@ for (const l of ["en", "hi"]) for (const i of IDEAS) { const m = `video/${l}/${i
   if (bad.length) { console.error(bad.join("\n")); process.exit(1); } fs.cpSync(src("img"), out("img"), { recursive: true }); console.log(`stories: ${c.S.length}`); }
 fs.writeFileSync(out("video.js"), "const VIDEO = " + JSON.stringify(VIDEO) + ";\n");
 console.log(`video: ${Object.keys(VIDEO.en).length} English, ${Object.keys(VIDEO.hi).length} Hinglish`);
-const hash = crypto.createHash("sha1").update(fs.readdirSync(src(".")).filter(f => !["audio", "video", "img"].includes(f)).map(f => fs.readFileSync(src(f))).concat(Buffer.from(JSON.stringify([AUDIO, VIDEO]))).reduce((a, b) => Buffer.concat([a, b]))).digest("hex").slice(0, 8);
+/* full-screen reels: their own page at reels/, with the full idea behind "Read more" */
+{ const RS = JSON.parse(read("reels/reels.json")), c = {}; new Function(read("stories.js") + ";this.S=STORIES").call(c); new Function(read("reels/scenes.js") + ";this.K=SCENES").call(c); const bad = [];
+  const REELS = RS.map(r => {
+    const st = r.story && c.S.find(x => x.id === r.id), i = !r.story && IDEAS.find(x => x.id === r.id), t = {}; if (!st && !i) bad.push(r.id + ": no such idea or story"); if (!c.K[r.scene]) bad.push(r.id + ": no scene " + r.scene);
+    for (const l of ["en", "hi"]) { const f = `reels/audio/${r.id}-${l}`, j = fs.existsSync(src(f + ".json")) && JSON.parse(read(f + ".json")); if (r[l].length !== r.en.length || r.say.length !== r.en.length) bad.push(`${r.id} ${l}: captions differ in number`); if (!j || j.h !== sha(r[l].join("|"))) bad.push(`${r.id} ${l}: captions changed, run tools/reel-voice.py`); else t[l] = j.t; }
+    const pick = x => ({ title: x.title, point: x.point, why: x.why, try: x.try });
+    return { id: r.id, scene: r.scene, story: r.story, src: r.src, en: r.en, hi: r.hi, t, about: st ? { src: st.src, en: pick(st.en), hi: pick(st.hi) } : i && { ev: i.ev, src: i.src, en: { hook: i.en.hook, idea: i.en.idea, eg: i.en.eg, try: i.en.try }, hi: { hook: i.hi.hook, idea: i.hi.idea, eg: i.hi.eg, try: i.hi.try } } };
+  });
+  if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
+  fs.cpSync(src("reels"), out("reels"), { recursive: true, filter: f => !/\.json$/.test(f) }); fs.writeFileSync(out("reels/data.js"), "const REELS = " + JSON.stringify(REELS) + ";\n"); console.log(`reels: ${REELS.length}`); }
+const hash = crypto.createHash("sha1").update(fs.readdirSync(src(".")).filter(f => !["audio", "video", "img", "reels"].includes(f)).map(f => fs.readFileSync(src(f))).concat(Buffer.from(JSON.stringify([AUDIO, VIDEO]))).reduce((a, b) => Buffer.concat([a, b]))).digest("hex").slice(0, 8);
 fs.writeFileSync(out("sw.js"), read("sw.js").replace("__V__", hash));
 
 /* one real page per idea, so Google and WhatsApp previews can read them */

@@ -1,0 +1,14 @@
+[
+ { "id": "rule-of-72", "scene": "tree", "src": { "en": "Luca Pacioli, 1494", "hi": "Luca Pacioli, 1494" },
+  "en": ["₹1,000, growing at 8% a year.", "In about 9 years, it is ₹2,000.", "Divide 72 by the rate. That is how many years money takes to double.", "At 36%, card debt doubles in about 2 years. What rate do you pay?"],
+  "hi": ["₹1,000. Har saal 8% badhta hai.", "Kareeb 9 saal mein, ₹2,000.", "72 ko rate se divide karo. Utne saal mein paisa double.", "36% par card ka karza kareeb 2 saal mein double. Tum kitna rate de rahe ho?"],
+  "say": ["एक हज़ार रुपये। हर साल आठ परसेंट बढ़ता है।", "करीब नौ साल में, दो हज़ार रुपये।", "बहत्तर को रेट से डिवाइड करो। उतने साल में पैसा डबल।", "छत्तीस परसेंट पर, कार्ड का क़र्ज़ा करीब दो साल में डबल। तुम कितना रेट दे रहे हो?"] },
+ { "id": "attribution-error", "scene": "drive", "src": { "en": "Lee Ross, 1977", "hi": "Lee Ross, 1977" },
+  "en": ["He cut you off. What a rude man.", "He was racing to a hospital.", "We see what people do. We don’t see the pressure behind it.", "Next time, think of two reasons a good person might do that."],
+  "hi": ["Usne cut maara. Kitna badtameez aadmi hai.", "Woh hospital bhaag raha tha.", "Hume dikhta hai log kya karte hain. Peeche ka pressure nahi dikhta.", "Agli baar do wajah socho, jinse ek achha insaan bhi aisa karta."],
+  "say": ["उसने कट मारा। कितना बदतमीज़ आदमी है।", "वो हॉस्पिटल भाग रहा था।", "हमें दिखता है लोग क्या करते हैं। पीछे का प्रेशर नहीं दिखता।", "अगली बार दो वजह सोचो, जिनसे एक अच्छा इंसान भी ऐसा करता।"] },
+ { "id": "fox-grapes", "scene": "fox", "story": 1, "src": { "en": "An Aesop fable, retold", "hi": "Aesop ki kahani, naye shabdon mein" },
+  "en": ["A hungry fox jumps for the grapes. He can’t reach them.", "“They were sour anyway,” he says.", "We do this too. If we can’t have it, we say it was never good.", "What have you said you “never wanted”?"],
+  "hi": ["Bhookhi lomdi angoor ke liye uchhalti hai. Haath nahi aate.", "“Waise bhi khatte the,” woh kehti hai.", "Hum bhi yahi karte hain. Jo na mile, use bekaar bol dete hain.", "Tumne kis cheez ko bola, “mujhe chahiye hi nahi tha”?"],
+  "say": ["भूखी लोमड़ी अंगूर के लिए उछलती है। हाथ नहीं आते।", "वैसे भी खट्टे थे, वो कहती है।", "हम भी यही करते हैं। जो ना मिले, उसे बेकार बोल देते हैं।", "तुमने किस चीज़ को बोला, मुझे चाहिए ही नहीं था?"] }
+]

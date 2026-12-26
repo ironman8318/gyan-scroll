@@ -45,3 +45,7 @@ Stories live in `src/stories.js`: one picture and one or two short lines per tap
 Put your Amazon Associates India tag in `CONFIG.amazonTag` at the top of `src/app.js`. Amazon requires a visible disclosure on the site once links are paid, so add that line at the same time.
 
 Research behind the product: [RESEARCH.md](RESEARCH.md). Font: Anek Latin by Ek Type, see `FONT-LICENSE.txt`.
+
+## Full-screen reels (new design, at /reels/)
+
+`src/reels/` is its own page, so the home page is untouched. To add a reel: add its captions (English, Hinglish, and the Hindi script for the voice) to `reels.json`, draw a scene in `scenes.js`, say what each caption changes in `PLAY` in `reels.js`, then run `python tools/reel-voice.py <model> <voices>` and `node build.mjs <site>`. The build stops if captions, scenes or recordings do not match.
