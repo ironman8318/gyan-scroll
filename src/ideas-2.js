@@ -176,7 +176,7 @@ const IDEAS_2 = [
     idea:"Thoreau do saal talaab ke kinaare apne banaye cabin mein rahe aur poora hisaab rakha. Unke liye cost ka matlab tha: is cheez ke liye zindagi ka kitna hissa dena padega.",
     eg:"Tum ₹300 ghanta kamaate ho. ₹90,000 ka phone matlab 300 ghante, kareeb do mahine ka kaam. Shaayad phir bhi worth it ho. Ab pata hai kya de rahe ho.",
     try:"Tax ke baad ek ghante ki kamaai nikaalo. Jo agli cheez chahiye use ghanton mein badlo.",
-    q:"Thoreau cost kaise naapte the?", o:["Sone mein","Usme lagi zindagi mein","Resale value mein"], a:1,
+    q:"Thoreau cost kaise naapte the?", o:["Gold mein","Usme lagi zindagi mein","Resale value mein"], a:1,
     why:"Paisa dobara kama sakte ho. Uske peeche ke ghante nahi." } },
 
 { id:"natural-selection", topic:"world", ev:"s", art:["dots",30,[2,3,7,8,9,13,14,19,20,25,26,27],10],
@@ -204,7 +204,7 @@ const IDEAS_2 = [
     why:"Evidence that threatens our self-image gets judged far more harshly." },
   hi:{ hook:"Usne saabit kiya haath dhona jaan bachata hai. Doctors bura maan gaye",
     idea:"1847 mein Vienna ke maternity ward mein April mein kareeb 18% maayein mari. Semmelweis ne autopsy ke baad doctors ke haath chlorine se dhulwaye. June tak 2%. Phir bhi kai doctors ne unhe nahi maana.",
-    eg:"Unke paas number the, par unki batayi wajah doctors ne nahi maani. Aur baat ka matlab tha ki doctors khud kaaran the. Sahi hona kaafi nahi tha. Pehle logon ko apne baare mein kuch dardnaak maanna padta.",
+    eg:"Unke paas number the, par unki batayi wajah doctors ne nahi maani. Aur baat ka matlab tha ki doctors khud kaaran the. Sahi hona kaafi nahi tha. Pehle doctors ko maanna padta ki galti unki thi.",
     try:"Woh feedback yaad karo jisne chidhaya. Poochho: agar yeh sach ho, to mujhe kya maanna padega?",
     q:"Doctors ne virodh kyun kiya?", o:["Saabun mehenga tha","Matlab nikalta tha ki wahi kaaran hain","Number kharaab hue"], a:1,
     why:"Jo saboot hamari image ko chot de, use hum zyada sakhti se judge karte hain." } },
@@ -222,7 +222,7 @@ const IDEAS_2 = [
     eg:"\"College chhoda aur billionaire ban gaya.\" Tum sirf laut kar aane walon ko sunte ho. Jo hazaaron college chhodkar struggle kar rahe hain, unhe podcast par koi nahi bulaata.",
     try:"Ek success story lo jis par yakeen hai. Poochho: kitnon ne yahi kiya aur fail hue?",
     q:"Armour kahan lagna chahiye tha?", o:["Jahan nishaan the","Jahan laute planes par nishaan nahi the","Sab jagah barabar"], a:1,
-    why:"Wahan goli lagi to plane aksar gir jaata tha, isliye data mein kam dikha. Kahani samay ke saath badhi hai, par logic Wald ka hi hai." } },
+    why:"Wahan goli lagi to plane aksar gir jaata tha, isliye data mein kam dikha. Kahani mein thoda masala juda hai, par logic Wald ka hi hai." } },
 
 { id:"zero-rules", topic:"world", ev:"h", art:["zero"],
   src:{ title:"Brahmasphutasiddhanta", author:"Brahmagupta", year:"628", read:"The Crest of the Peacock" },

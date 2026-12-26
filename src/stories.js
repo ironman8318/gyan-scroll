@@ -21,7 +21,7 @@ const STORIES = [
     try: "Pick one thing you keep repeating to someone. Tonight, say what you hope for and why it matters to you. End with \"it's your choice\", and mean it." },
   hi: { title: "Hawa, Sooraj aur ek ziddi aadmi", sub: "Purani kahani: zor lagaane se log aur kyun ad jaate hain", beats: [
     { p: "argue", t: "Hawa aur Sooraj mein behes chal rahi hai. Zyada taaqatwar kaun?" },
-    { p: "road", t: "Neeche sadak par ek musafir aa raha hai, mote chogey mein lipta hua." },
+    { p: "road", t: "Neeche sadak par ek musafir aa raha hai, mota sa choga odhe hue." },
     { p: "prize", t: "Hawa bolti hai, \"Jo iska choga utarwa de, woh jeeta.\"" },
     { p: "blow", t: "Pehle Hawa ki baari. Woh zor se chalti hai. Aadmi kya karega?", ask: ["Choga chhod dega", "Aur kas ke pakdega"], right: 1, r: ["Lagta to yahi hai. Dekho.", "Bilkul."] },
     { p: "hold", t: "Hawa jitna zor lagaati hai, woh utna hi kas ke pakadta hai." },
@@ -55,7 +55,7 @@ const STORIES = [
     { p: "fox-see", t: "Bhookhi lomdi ko bel par angoor dikhte hain. Oonche. Pake hue. Perfect." },
     { p: "fox-jump", t: "Woh koodti hai. Paas bhi nahi pahunchi." },
     { p: "fox-again", t: "Daud kar phir koodti hai. Daanton mein sirf hawa aati hai." },
-    { p: "fox-see", t: "Phir se. Aur phir se. Phir woh jaane lagti hai. Kya bolegi?", ask: ["\"Seedhi lekar aaungi\"", "\"Khatte the\""], right: 1, r: ["Woh kahani behtar hoti.", "Haan. Aur poore confidence se."] },
+    { p: "fox-see", t: "Phir se. Aur phir se. Phir woh jaane lagti hai. Kya bolegi?", ask: ["\"Seedhi lekar aaungi\"", "\"Khatte the\""], right: 1, r: ["Kaash yehi bolti.", "Haan. Aur poore confidence se."] },
     { p: "fox-sour", t: "\"Waise bhi khatte the.\" Usne ek bhi chakha nahi hai." },
     { p: "fox-same", t: "Angoor nahi badle. Bas unke baare mein uski kahani badli." },
     { p: "letter", t: "Yeh kahani tum jaante ho. \"Us job mein travel bahut tha waise bhi.\"" },
@@ -93,6 +93,22 @@ const STORIES = [
     { p: "rook-lab", t: "Sadiyon tak yeh bas kahani thi. 2009 mein scientists ne yahi paheli chaar rooks ko di, jo kauwe ke rishtedaar hain." },
     { p: "rook-win", t: "Chaaron ne patthar daalkar paani uthaya aur keeda le liya. Do ne to pehli hi koshish mein." } ],
     point: "Pehla kankad utna hi zaroori hai jitna aakhri. Bas dikhta nahi hai.",
-    why: "Pakshiyon ne ek baat aur dikhayi. Ek tube mein paani tha, ek mein bhoosa. Unhone patthar paani mein daale. Sirf mehnat seekh nahi hai. Dekho ki har kadam se paani chadh raha hai, phir lage raho.",
+    why: "Pakshiyon ne ek baat aur dikhayi. Ek tube mein paani tha, ek mein lakdi ka burada. Unhone patthar paani mein daale. Baat sirf mehnat ki nahi hai. Dekho ki har kadam se paani chadh raha hai, phir lage raho.",
     try: "Ek bada kaam lo jo taal rahe ho. Aaj das minute karo, phir likho kya aage badha. Kuch nahi badha to kankad badlo, goal nahi." } },
 ];
+
+/* How each reel closes: the point, then why it holds. The "try it" line comes from the idea itself. */
+const ENDINGS = {
+  "survivorship-bias": { en: ["Look for the ones who never came back", "You only see the planes that landed and the dropouts who got rich. The ones who failed are out of sight, and they hold the answer."],
+    hi: ["Unhe dhoondho jo laut kar nahi aaye", "Tumhe sirf laute hue planes aur ameer dropouts dikhte hain. Jo fail hue woh dikhte nahi, aur jawaab unhi ke paas hai."] },
+  "forgetting-curve": { en: ["Look back once, early, and it stays longer", "Memory drops fastest in the first hours. Each time you go over something, the next drop is slower."],
+    hi: ["Jaldi ek baar dohrao, zyada din yaad rahega", "Pehle kuch ghanton mein memory sabse tezi se girti hai. Har baar dohraane par bhoolna slow hota hai."] },
+  "rule-of-72": { en: ["A small change in the rate changes everything", "Growth earns growth of its own. At 12% money doubles in about 6 years. Card debt at 36% doubles in about 2."],
+    hi: ["Rate thoda badla, to sab badal gaya", "Byaaj par bhi byaaj milta hai. 12% par paisa kareeb 6 saal mein double. 36% wala card ka karza kareeb 2 saal mein."] },
+  "planning-fallacy": { en: ["Trust last time, not your plan", "The last similar job already includes the delays you can't imagine yet."],
+    hi: ["Plan par nahi, pichhli baar par bharosa karo", "Pichhle kaam mein woh delays pehle se hain jo tum abhi soch nahi paate."] },
+  "bystander-effect": { en: ["Give the job to one person", "When many people can help, each one waits for someone else. Point at one, and the waiting ends."],
+    hi: ["Kaam ek insaan ko do", "Jab bahut log madad kar sakte hain, har koi doosre ka wait karta hai. Ek ko point karo, wait khatam."] },
+  "cost-in-life": { en: ["A price is hours of your life", "At ₹300 an hour, a ₹90,000 phone is 300 hours. It may still be worth it. Now you know what you are paying."],
+    hi: ["Price matlab tumhari zindagi ke ghante", "₹300 ghante par ₹90,000 ka phone matlab 300 ghante. Shaayad phir bhi worth it ho. Ab pata hai kya de rahe ho."] },
+};

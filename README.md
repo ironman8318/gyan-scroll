@@ -32,6 +32,8 @@ Copy an entry in any `src/ideas-*.js` file and change it. The build stops if any
 
 ## Add a video
 
+Every video also needs a closing line in `ENDINGS` (in `src/stories.js`).
+
 Put `src/video/en/<idea id>.mp4` (vertical, 720 x 1280) and a `.jpg` of the same name in place, then build. The card becomes a video by itself. Use `src/video/hi/` for Hinglish. Keep the bottom 12% of the picture empty, because the buttons sit there. The scripts that drew the first six are in `tools/reels/`.
 
 ## Add a story
