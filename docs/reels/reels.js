@@ -51,7 +51,7 @@ function caption(i, n) {
 }
 function watched(r) { // the last line was reached: it counts as read, like an idea opened in the app
   if (!mine.seen.includes(r.id)) { mine.seen.push(r.id); write("gyan-scroll-reels", mine); }
-  change(() => { countOnce("reel-finished", "day"); if (r.story) return; const d = new Date(); d.setHours(24, 0, 0, 0); if (!S.seen[r.id]) { S.seen[r.id] = { box: 0, due: d.getTime(), ok: 0, n: 0 }; S.days[today()] = (S.days[today()] || 0) + 1; } S.seen[r.id].ts = Date.now(); });
+  change(() => { countOnce("reel-finished", "day"); if (r.story) return; const d = new Date(); d.setHours(24, 0, 0, 0); if (!S.seen[r.id]) { if (S.set) S.set.items = S.set.items.filter((x, n) => n < S.set.pos || x.k !== "idea" || x.id !== r.id); /* not again in today's set */ S.seen[r.id] = { box: 0, due: d.getTime(), ok: 0, n: 0 }; S.days[today()] = (S.days[today()] || 0) + 1; } S.seen[r.id].ts = Date.now(); });
 }
 function buttons(i) {
   const b = box(i), s = $("[data-a=sound]", b), v = $("[data-a=save]", b), has = mine.saved.includes(REELS[i].id);
