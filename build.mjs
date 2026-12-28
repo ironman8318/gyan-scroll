@@ -56,8 +56,10 @@ console.log(`video: ${Object.keys(VIDEO.en).length} English, ${Object.keys(VIDEO
   });
   if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
   fs.cpSync(src("reels"), out("reels"), { recursive: true, filter: f => !/\.json$/.test(f) }); fs.writeFileSync(out("reels/data.js"), "const REELS = " + JSON.stringify(REELS) + ";\n"); console.log(`reels: ${REELS.length}`); }
-const hash = crypto.createHash("sha1").update(fs.readdirSync(src(".")).filter(f => !["audio", "video", "img", "reels"].includes(f)).map(f => fs.readFileSync(src(f))).concat(Buffer.from(JSON.stringify([AUDIO, VIDEO]))).reduce((a, b) => Buffer.concat([a, b]))).digest("hex").slice(0, 8);
-fs.writeFileSync(out("sw.js"), read("sw.js").replace("__V__", hash));
+const rel = d => fs.readdirSync(src("reels/" + d)).sort().map(f => `reels/${d}/${f}`), RFILES = [...rel("fonts"), ...rel("img")];
+{ const f = out("index.html"), g = out("reels/index.html"); fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace("__REELS__", JSON.stringify(JSON.parse(read("reels/reels.json")).map(r => r.id)))); fs.writeFileSync(g, fs.readFileSync(g, "utf8").replace("__CANON__", SITE ? `<link rel="canonical" href="${SITE}/">\n` : "")); }
+const hash = crypto.createHash("sha1").update(fs.readdirSync(src(".")).filter(f => !["audio", "video", "img", "reels"].includes(f)).map(f => fs.readFileSync(src(f))).concat([...RFILES, "reels/index.html", "reels/reels.css", "reels/reels.js", "reels/scenes.js", "reels/reels.json", "stories.js"].map(f => fs.readFileSync(src(f))), Buffer.from(JSON.stringify([AUDIO, VIDEO]))).reduce((a, b) => Buffer.concat([a, b]))).digest("hex").slice(0, 8);
+fs.writeFileSync(out("sw.js"), read("sw.js").replace("__V__", hash).replace("__RFILES__", RFILES.map(f => JSON.stringify(f)).join(", ")));
 
 /* one real page per idea, so Google and WhatsApp previews can read them */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -71,6 +73,6 @@ fs.writeFileSync(out("ideas.html"), `<!doctype html><html lang="en"><head><meta 
 
 /* optional single-file version for previews: node build.mjs <url> --single <file> */
 const s = process.argv.indexOf("--single");
-if (s > 0) { const font = fs.readFileSync(src("anek-latin.woff2")).toString("base64");
-  fs.writeFileSync(process.argv[s + 1], `<title>Gyan Scroll</title><meta name="claude:search" content="A swipeable learning feed. Read short ideas from classic books and research on coloured cards with small diagrams, answer recall questions, listen to cards read aloud, and save favourites. Works in English and Hinglish. Similar to Deepstash or a TikTok for learning."><meta name="claude:viewport-fit-sides" content="cover"><style>${read("style.css").replace('url("anek-latin.woff2")', () => `url("data:font/woff2;base64,${font}")`)}</style><main id="app"></main><nav id="nav" aria-label="Main"></nav><dialog id="sheet"></dialog><div id="toast" role="status"></div><script>window.PREVIEW=true;const AUDIO={},VIDEO={};</script><script>${["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas-5.js", "ideas-6.js", "ideas.js", "stories.js", "art.js", "app.js"].map(read).join("\n")}</script>`); }
+if (s > 0) { 
+  fs.writeFileSync(process.argv[s + 1], `<title>Gyan Scroll</title><meta name="claude:search" content="A swipeable learning feed. Read short ideas from classic books and research on coloured cards with small diagrams, answer recall questions, listen to cards read aloud, and save favourites. Works in English and Hinglish. Similar to Deepstash or a TikTok for learning."><meta name="claude:viewport-fit-sides" content="cover"><style>${read("style.css").replace(/url\("(reels\/fonts\/[^"]+)"\)/g, (_, f) => `url("data:font/woff2;base64,${fs.readFileSync(src(f)).toString("base64")}")`)}</style><main id="app"></main><nav id="nav" aria-label="Main"></nav><dialog id="sheet"></dialog><div id="toast" role="status"></div><script>window.PREVIEW=true;const AUDIO={},VIDEO={};</script><script>${["ideas-1.js", "ideas-2.js", "ideas-3.js", "ideas-4.js", "ideas-5.js", "ideas-6.js", "ideas.js", "stories.js", "count.js", "art.js", "app.js"].map(read).join("\n")}</script>`); }
 console.log(`${IDEAS.length} ideas checked, site written to docs/${SITE ? " for " + SITE : " (no site URL given, so no sitemap)"}`);

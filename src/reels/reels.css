@@ -38,7 +38,7 @@ a{color:inherit}
 svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rail svg{width:30px;height:30px}.rail [aria-pressed=true] .fill{fill:currentColor}
 .hint{position:absolute;left:50%;transform:translateX(-50%);top:calc(68px + env(safe-area-inset-top,0px));min-height:44px;padding:0 18px;background:rgba(12,14,14,.72);border-radius:999px;font-weight:700;white-space:nowrap}
-#nav{position:absolute;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:15px}
+#nav{position:absolute;left:0;right:0;bottom:0;height:calc(56px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));font-size:15px}
 #nav a{display:grid;place-items:center;text-decoration:none;color:#cfcbc3}#nav a[aria-current]{font-weight:700;color:#fff}
 .end{display:grid;align-content:center;gap:14px;padding:0 26px 60px}
 .end h2{margin:0;font:600 clamp(32px,9.6vw,42px)/1.08 "Source Serif 4",Georgia,serif}.end p{margin:0;font-size:18px;line-height:1.45;color:#dcd8d0}
@@ -66,3 +66,4 @@ dialog::backdrop{background:rgba(0,0,0,.55)}dialog:focus{outline:none}dialog :fo
 @keyframes lid{0%,94.5%,100%{opacity:0}96%,98%{opacity:1}}
 @media (max-height:640px){.cap h2{font-size:26px}.rail{gap:0}.rail button{min-height:54px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:900px){#nav{position:fixed;right:auto;top:0;width:210px;height:100%;padding:26px 0;display:flex;flex-direction:column;gap:4px;font-size:15px}#nav a{display:flex;align-items:center;min-height:48px;padding:0 26px}#nav a[aria-current]{box-shadow:inset 3px 0 0 #fff}#nav::before{content:"Gyan Scroll";padding:0 26px;margin-bottom:22px;font:600 24px/1.2 "Source Serif 4",Georgia,serif}.cap,.rail{margin-bottom:-40px}}

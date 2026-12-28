@@ -1,11 +1,11 @@
 "use strict";
 /* Full-screen reels: four captions over a moving scene, then swipe up. */
 const T = {
-  en: { today: "Today", stories: "Stories", library: "Library", you: "You", sound: "Sound", on: "Sound on", off: "Sound off", tapSound: "Tap for sound", save: "Save", saved: "Saved", share: "Share", up: "Swipe up", more: "Read more", other: "Hinglish", next: "Next caption", of: (a, b) => `${a} of ${b}`,
-    idea: "The idea", eg: "In real life", try: "Try it", from: "From", point: "The point", why: "What's behind it", full: "Read the full story", close: "Close", copied: "Link copied", endT: "That's all for now", endB: "You can close this. New reels are on the way.", again: "Watch again", all: "See all ideas",
+  en: { reels: "Reels", today: "Today", stories: "Stories", library: "Library", you: "You", sound: "Sound", on: "Sound on", off: "Sound off", tapSound: "Tap for sound", save: "Save", saved: "Saved", share: "Share", up: "Swipe up", more: "Read more", other: "Hinglish", next: "Next caption", of: (a, b) => `${a} of ${b}`,
+    idea: "The idea", eg: "In real life", try: "Try it", from: "From", point: "The point", why: "What's behind it", full: "Read the full story", close: "Close", copied: "Link copied", endT: "Those are all the reels so far", endB: "Today's set has more ideas to read or listen to. Or stop here, that is fine too.", again: "Watch again", all: "Open today's set",
     ev: { s: "Well supported by research", m: "Evidence is mixed", c: "Classic thought, not a tested claim", h: "Historical record" } },
-  hi: { today: "Aaj", stories: "Kahani", library: "Library", you: "Tum", sound: "Sound", on: "Sound on", off: "Sound off", tapSound: "Sound ke liye tap karo", save: "Save", saved: "Saved", share: "Share", up: "Upar swipe karo", more: "Aur padho", other: "English", next: "Agli line", of: (a, b) => `${b} mein se ${a}`,
-    idea: "Baat kya hai", eg: "Asli zindagi mein", try: "Karke dekho", from: "Kahan se", point: "Matlab kya hai", why: "Iske peeche kya hai", full: "Poori kahani padho", close: "Band karo", copied: "Link copy ho gaya", endT: "Abhi ke liye itna hi", endB: "Ab ise band kar sakte ho. Naye reels aa rahe hain.", again: "Phir se dekho", all: "Saare ideas dekho",
+  hi: { reels: "Reels", today: "Aaj", stories: "Kahani", library: "Library", you: "Tum", sound: "Sound", on: "Sound on", off: "Sound off", tapSound: "Sound ke liye tap karo", save: "Save", saved: "Saved", share: "Share", up: "Upar swipe karo", more: "Aur padho", other: "English", next: "Agli line", of: (a, b) => `${b} mein se ${a}`,
+    idea: "Baat kya hai", eg: "Asli zindagi mein", try: "Karke dekho", from: "Kahan se", point: "Matlab kya hai", why: "Iske peeche kya hai", full: "Poori kahani padho", close: "Band karo", copied: "Link copy ho gaya", endT: "Abhi itne hi reels hain", endB: "Aaj ke set mein padhne aur sunne ke liye aur ideas hain. Ya yahin ruk jao, woh bhi theek hai.", again: "Phir se dekho", all: "Aaj ka set kholo",
     ev: { s: "Research ka achha support hai", m: "Research pakki nahi hai", c: "Purani soch hai, research se test nahi hui", h: "Sach mein hua tha" } },
 };
 /* where the ground of each scene sits (it must stay above the captions), and what each caption changes */
@@ -15,7 +15,9 @@ const PLAY = {
   fox: { base: 1080, at: k => ({ leap: k ? "none" : "leap 5s ease-in-out infinite", look: k ? "rotate(9deg)" : "rotate(-27deg)", open: k === 1 ? 0 : 1, shut: k === 1 ? 1 : 0 }) },
 };
 const KEY = "gyan-scroll-1", read = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || "{}")); } catch (e) { return d; } }, write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-const mine = read("gyan-scroll-reels", { saved: [], heard: false });
+const mine = read("gyan-scroll-reels", { saved: [], seen: [], heard: false });
+let S = {}; const change = f => { S = Object.assign({ hits: {}, seen: {}, days: {}, saved: [] }, read(KEY, {})); f(); write(KEY, S); }; // always starts from what is saved, because the app uses it too
+const { count, countOnce, countVisit } = counts(() => S, () => {}); // see ../count.js
 let lang = read(KEY, {}).lang === "hi" ? "hi" : "en", loud = false, cur = -1, k = 0, timer = 0, sheetOpen = false;
 const $ = (s, r = document) => r.querySelector(s), t = x => T[lang][x], esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const feed = $("#feed"), dlg = $("#more"), still = matchMedia("(prefers-reduced-motion: reduce)"), voice = new Audio(); voice.preload = "auto";
@@ -28,8 +30,8 @@ function draw() {
     <div class="bars">${r[lang].map(() => "<i></i>").join("")}</div><div class="top"><span>${t("of")(i + 1, REELS.length)}</span><button data-a="lang">${t("other")}</button></div>
     <div class="cap"><h2 aria-live="polite"></h2><div class="row"></div></div>
     <div class="rail"><button data-a="sound"></button><button data-a="save"></button><button data-a="share">${svg("share")}<span>${t("share")}</span></button></div></section>`).join("") +
-    `<section class="reel end" data-i="${REELS.length}"><h2>${t("endT")}</h2><p>${t("endB")}</p><button class="big" data-a="again">${t("again")}</button><a class="big alt" href="../#/library">${t("all")}</a></section>`;
-  $("#nav").innerHTML = `<a href="./" aria-current="page">${t("today")}</a><a href="../#/stories">${t("stories")}</a><a href="../#/library">${t("library")}</a><a href="../#/you">${t("you")}</a>`;
+    `<section class="reel end" data-i="${REELS.length}"><h2>${t("endT")}</h2><p>${t("endB")}</p><a class="big" href="../#/today">${t("all")}</a><button class="big alt" data-a="again">${t("again")}</button></section>`;
+  $("#nav").innerHTML = `<a href="./" aria-current="page">${t("reels")}</a><a href="../#/today">${t("today")}</a><a href="../#/stories">${t("stories")}</a><a href="../#/library">${t("library")}</a><a href="../#/you">${t("you")}</a>`;
   fit(); REELS.forEach((_, i) => { caption(i, 0); buttons(i); });
 }
 const box = i => feed.children[i];
@@ -44,7 +46,12 @@ function caption(i, n) {
   for (const p in v) $(".stage", b).style.setProperty("--" + p, v[p]);
   if (h.textContent !== r[lang][n]) { h.textContent = r[lang][n]; h.classList.remove("in"); void h.offsetWidth; h.classList.add("in"); }
   b.querySelectorAll(".bars i").forEach((x, j) => x.classList.toggle("done", j <= n));
+  if (last && i === cur) watched(r);
   $(".row", b).innerHTML = (last ? `<button class="up" data-a="up">${svg("up")}${t("up")}</button>` : `<span>${esc(r.src[lang])}</span>`) + `<button class="rm" data-a="more">${t("more")}</button>`;
+}
+function watched(r) { // the last line was reached: it counts as read, like an idea opened in the app
+  if (!mine.seen.includes(r.id)) { mine.seen.push(r.id); write("gyan-scroll-reels", mine); }
+  change(() => { countOnce("reel-finished", "day"); if (r.story) return; const d = new Date(); d.setHours(24, 0, 0, 0); if (!S.seen[r.id]) { S.seen[r.id] = { box: 0, due: d.getTime(), ok: 0, n: 0 }; S.days[today()] = (S.days[today()] || 0) + 1; } S.seen[r.id].ts = Date.now(); });
 }
 function buttons(i) {
   const b = box(i), s = $("[data-a=sound]", b), v = $("[data-a=save]", b), has = mine.saved.includes(REELS[i].id);
@@ -70,6 +77,8 @@ voice.addEventListener("timeupdate", () => {
 function show(i) {
   if (i === cur) return; const old = box(cur); if (old) { old.classList.remove("on"); if (cur < REELS.length) caption(cur, 0); }
   cur = i; k = 0; box(i).classList.add("on"); load(i); load(i + 1); clearTimeout(timer); voice.pause();
+  if (i) change(() => { countOnce("started", "ever"); countOnce("started-" + lang, "ever"); });
+  if (i === REELS.length) change(() => count("reels-finished"));
   if (i < REELS.length) { history.replaceState(null, "", "#" + REELS[i].id); step(0); }
 }
 const go = (i, how = "smooth") => box(i) && feed.scrollTo({ top: i * feed.clientHeight, behavior: still.matches ? "auto" : how });
@@ -89,11 +98,11 @@ const act = {
   sound() { loud = !loud; mine.heard = true; write("gyan-scroll-reels", mine); if (loud) cue(); REELS.forEach((_, i) => buttons(i)); run(); },
   save() {
     const r = REELS[cur], has = mine.saved.includes(r.id); mine.saved = has ? mine.saved.filter(x => x !== r.id) : [...mine.saved, r.id]; write("gyan-scroll-reels", mine);
-    if (!r.story) { const S = read(KEY, {}), l = (S.saved || []).filter(x => x !== r.id); S.saved = has ? l : [...l, r.id]; write(KEY, S); } // also shows in the Library
+    if (!r.story) { change(() => { const l = S.saved.filter(x => x !== r.id); S.saved = has ? l : [...l, r.id]; }); } // also shows in the Library
     buttons(cur);
   },
-  async share() { const r = REELS[cur], url = location.href.split("#")[0] + "#" + r.id, text = r[lang].slice(0, 2).join(" "); try { if (navigator.share) await navigator.share({ title: "Gyan Scroll", text, url }); else { await navigator.clipboard.writeText(text + " " + url); toast(t("copied")); } } catch (e) {} },
-  lang() { const i = cur; lang = lang === "en" ? "hi" : "en"; const S = read(KEY, {}); S.lang = lang; write(KEY, S); voice.pause(); draw(); cur = -1; go(i, "auto"); show(i); },
+  async share() { change(() => countOnce("shares", "day")); const r = REELS[cur], url = location.href.split("#")[0] + "#" + r.id, text = r[lang].slice(0, 2).join(" "); try { if (navigator.share) await navigator.share({ title: "Gyan Scroll", text, url }); else { await navigator.clipboard.writeText(text + " " + url); toast(t("copied")); } } catch (e) {} },
+  lang() { const i = cur; lang = lang === "en" ? "hi" : "en"; change(() => { S.lang = lang; }); voice.pause(); draw(); cur = -1; go(i, "auto"); show(i); },
 };
 document.addEventListener("click", e => { const b = e.target.closest("#app [data-a]"); if (b) act[b.dataset.a](e); });
 document.addEventListener("keydown", e => {
@@ -104,5 +113,8 @@ document.addEventListener("keydown", e => {
 feed.addEventListener("scroll", () => { const i = Math.round(feed.scrollTop / feed.clientHeight); if (i !== cur && box(i)) show(i); }, { passive: true });
 document.addEventListener("visibilitychange", run);
 let was = 0; new ResizeObserver(() => { const h = feed.clientHeight; if (!h) return; fit(); if (was && h !== was && cur > 0) feed.scrollTop = cur * h; was = h; }).observe(feed);
-draw(); { const i = Math.max(0, REELS.findIndex(r => "#" + r.id === location.hash)); if (i) go(i, "auto"); show(i); }
+change(() => { S.started = true; countVisit(); countOnce("reel-watchers", "day"); }); // no welcome screen after this page
+draw(); { let i = REELS.findIndex(r => "#" + r.id === location.hash); if (i < 0) i = Math.max(0, REELS.findIndex(r => !mine.seen.includes(r.id))); if (i) go(i, "auto"); show(i); }
 window.addEventListener("hashchange", () => { const i = REELS.findIndex(r => "#" + r.id === location.hash); if (i >= 0 && i !== cur) go(i); });
+window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js").catch(() => {});

@@ -7,10 +7,12 @@
 <meta name="description" content="Short ideas from classic books and real research, in English and Hinglish. A set takes a few minutes, then it ends.">
 <meta property="og:title" content="Scroll something worth remembering">
 <meta property="og:description" content="Short ideas from classic books and real research, in sets that end.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0f1211">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>/* the front door is the reels, until they have all been watched */
+if (!location.hash) { let r = {}; try { r = JSON.parse(localStorage.getItem("gyan-scroll-reels") || "{}"); } catch (e) {} if (["rule-of-72","attribution-error","fox-grapes"].some(id => !(r.seen || []).includes(id))) location.replace("reels/"); }</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -27,6 +29,7 @@
 <script src="ideas-6.js"></script>
 <script src="ideas.js"></script>
 <script src="stories.js"></script>
+<script src="count.js"></script>
 <script src="audio.js"></script>
 <script src="video.js"></script>
 <script src="art.js"></script>
